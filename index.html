@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quiz Techno | Atelier Chef Jako</title>
+  <meta name="description" content="Révisez la technologie : Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie et HACCP avec l'application Atelier Chef Jako." />
+  <meta name="theme-color" content="#3E2723" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #FFFBF5;
+      --card: #FFFFFF;
+      --primary: #3E2723;
+      --primary-light: #5D4037;
+      --accent: #C88A3E;
+      --accent-dark: #A66E28;
+      --text: #2C1E1A;
+      --muted: #6D5D57;
+      --ok: #2E7D32;
+      --ok-bg: #E8F5E9;
+      --ko: #C62828;
+      --ko-bg: #FFEBEE;
+      --border: #EFE5D8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      background: var(--primary);
+      color: #FFFBF5;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 0.72rem; color: #E6C79C; }
+    .site-link {
+      color: #FFFBF5;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(200,138,62,0.25);
+      border: 1px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 20px;
+    }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(62,39,35,0.06);
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #F6EAD8;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 8px; color: var(--primary); }
+    h2 { font-size: 1.12rem; margin-bottom: 12px; color: var(--primary); line-height: 1.35; }
+    p { line-height: 1.5; color: var(--muted); font-size: 0.92rem; }
+    .theme-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 14px 0 8px;
+      display: block;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: #FFFBF5;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #FFF;
+      border-color: var(--primary);
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s, background 0.2s;
+      margin-top: 10px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-accent { background: var(--accent); color: #FFF; }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .install-banner {
+      background: linear-gradient(135deg, #3E2723, #5D4037);
+      color: #FFFBF5;
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .install-banner p { color: #F5E6D3; font-size: 0.82rem; }
+    .install-btn {
+      background: var(--accent);
+      color: #FFF;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .progress-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #EFE5D8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .options { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .opt-btn {
+      text-align: left;
+      background: #FFFBF5;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.93rem;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .opt-btn.wrong { background: var(--ko-bg); border-color: var(--ko); color: var(--ko); }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #FBF5EC;
+      border-left: 4px solid var(--accent);
+      font-size: 0.89rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .score-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #F6EAD8;
+      border: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px auto 16px;
+    }
+    .score-num { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
+    .score-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .promo-box {
+      background: linear-gradient(135deg, #FFF7EB, #F8E8D0);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .promo-box h3 { color: var(--primary); font-size: 1.02rem; margin-bottom: 6px; }
+    .promo-box p { font-size: 0.87rem; color: var(--text); margin-bottom: 8px; }
+    .footer-meta {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      gap: 3px;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+    .nav-item.active { color: var(--primary); background: #F6EAD8; }
+    .nav-icon { font-size: 1.2rem; }
+    .hidden { display: none !important; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      background: #FFF; border-radius: 16px; padding: 20px; max-width: 380px; width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-title">Atelier Chef Jako</span>
+    <span class="brand-sub">Quiz Techno • Boulangerie &amp; Pâtisserie</span>
+  </div>
+  <a class="site-link" href="https://www.chefjako.fr" target="_blank" rel="noopener">chefjako.fr ↗</a>
+</header>
+
+<main>
+  <!-- Bannière d'installation PWA -->
+  <div id="installBanner" class="install-banner">
+    <div>
+      <strong>Installer l'appli gratuite</strong>
+      <p>Révisez hors ligne depuis votre écran d'accueil.</p>
+    </div>
+    <button id="installBtn" class="install-btn">📲 Installer</button>
+  </div>
+
+  <!-- ÉCRAN D'ACCUEIL -->
+  <section id="homeScreen" class="card">
+    <span class="badge">Quiz Techno • 50 Questions</span>
+    <h1>Révisez la Technologie Pro</h1>
+    <p>Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie &amp; HACCP : entraînez-vous avec la <strong>Minute Techno</strong> après chaque réponse.</p>
+
+    <span class="theme-label">Choisissez un thème :</span>
+    <div id="themeChips" class="chips"></div>
+
+    <button class="btn" onclick="startQuiz(10)">⚡ Session Express (10 questions)</button>
+    <button class="btn btn-accent" onclick="startQuiz(0)">📚 Toutes les questions du thème</button>
+    <a class="btn btn-outline" href="https://www.chefjako.fr" target="_blank" rel="noopener">Découvrir chefjako.fr</a>
+  </section>
+
+  <!-- ÉCRAN QUIZ -->
+  <section id="quizScreen" class="card hidden">
+    <div class="progress-wrap">
+      <span id="qCounter">Question 1 / 10</span>
+      <span id="qCategory">Boulangerie</span>
+    </div>
+    <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+    <h2 id="qText"></h2>
+    <div id="optionsContainer" class="options"></div>
+    <div id="feedbackBox" class="feedback"></div>
+    <button id="nextBtn" class="btn hidden" onclick="nextQuestion()">Question suivante →</button>
+  </section>
+
+  <!-- ÉCRAN RÉSULTATS + PROMO -->
+  <section id="resultScreen" class="card hidden">
+    <span class="badge">Bilan de votre session</span>
+    <div class="score-circle">
+      <span id="finalScore" class="score-num">0/10</span>
+      <span class="score-lbl">SCORE</span>
+    </div>
+    <h2 id="resultMsg" style="text-align:center;"></h2>
+    <button class="btn btn-outline" onclick="goHome()">🔄 Choisir un autre thème / Recommencer</button>
+
+    <div class="promo-box">
+      <h3>Passez à la pratique avec Atelier Chef Jako</h3>
+      <p>Testez <strong>15 fiches recettes gratuites</strong> (et accédez à près de 1 000 recettes pro avec le Pass abonné) + nos calculateurs de labo.</p>
+      <a class="btn btn-accent" href="https://www.chefjako.fr" target="_blank" rel="noopener">🍰 Tester 15 recettes gratuites</a>
+      <a class="btn" href="https://www.chefjako.fr/apprentissage-ressources/la-boite-a-outils-du-patissier" target="_blank" rel="noopener">🧰 La boîte à outils du pâtissier</a>
+    </div>
+  </section>
+
+  <div class="footer-meta">
+    Atelier Chef Jako • chefjako.fr • SIRET 44202312300049
+  </div>
+</main>
+
+<!-- BARRE DE NAVIGATION FIXE -->
+<nav class="bottom-nav">
+  <a href="#" class="nav-item active" onclick="goHome(); return false;">
+    <span class="nav-icon">📝</span>
+    <span>Quiz</span>
+  </a>
+  <a href="https://www.chefjako.fr" target="_blank" rel="noopener" class="nav-item">
+    <span class="nav-icon">🍰</span>
+    <span>Recettes</span>
+  </a>
+  <a href="https://www.chefjako.fr/apprentissage-ressources/la-boite-a-outils-du-patissier" target="_blank" rel="noopener" class="nav-item">
+    <span class="nav-icon">🧰</span>
+    <span>Outils</span>
+  </a>
+</nav>
+
+<!-- MODAL GUIDE IPHONE / MANUEL -->
+<div id="iosModal" class="modal-bg hidden" onclick="closeModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h2>Installer sur votre téléphone</h2>
+    <p style="margin-bottom:10px;"><strong>Sur iPhone (Safari) :</strong><br>1. Appuyez sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut).<br>2. Sélectionnez <strong>« Sur l'écran d'accueil »</strong>.</p>
+    <p><strong>Sur Android (Chrome) :</strong><br>Appuyez sur le menu <strong>⋮</strong> en haut à droite puis <strong>« Installer l'application »</strong>.</p>
+    <button class="btn" onclick="closeModal()">Compris</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    "cat": "Boulangerie",
+    "q": "À quoi correspond l'étape d'« autolyse » en panification ?",
+    "opts": [
+      "Un repos de la farine et de l'eau seules avant l'ajout du sel et de la levure",
+      "La cuisson finale avec buée",
+      "Le façonnage en baguette",
+      "Le refroidissement du pain sur grille"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : L'autolyse (20 min à 1 h) hydrate l'amidon et facilite la formation du réseau glutineux, réduisant le temps de pétrissage et améliorant l'extensibilité."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Comment calcule-t-on la température de l'eau de coulage avec la règle de la température de base ?",
+    "opts": [
+      "T° de base - (T° farine + T° fournil)",
+      "T° farine + T° fournil",
+      "T° de base ÷ 2",
+      "T° fournil - T° farine"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Pour obtenir une pâte en fin de pétrissage à la bonne température (souvent 23-24 °C), on applique : T° eau = T° de base - (T° farine + T° fournil)."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Qu'appelle-t-on le « pointage » en boulangerie ?",
+    "opts": [
+      "La cuisson au four",
+      "La première fermentation en masse après le pétrissage",
+      "Le scarifiage (grignage) des pâtons",
+      "La dorure des viennoiseries"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le pointage est la première fermentation (avant division et façonnage) qui développe les arômes et la force de la pâte. L'apprêt est la fermentation finale après façonnage."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Quel est le rôle principal de la buée (vapeur d'eau) injectée à l'enfournement du pain ?",
+    "opts": [
+      "Refroidir la sole du four",
+      "Permettre un bon développement du pâton et obtenir une croûte fine, dorée et brillante",
+      "Ramollir la mie définitivement",
+      "Raccourcir le temps de cuisson de moitié"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La buée retarde la formation de la croûte pour laisser le pain gonfler (grignes bien ouvertes) et gélatinise l'amidon en surface pour la brillance."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Quelle farine est la plus utilisée pour fabriquer une baguette de Tradition française ?",
+    "opts": [
+      "Farine T45",
+      "Farine T65 sans additifs",
+      "Farine T150 intégrale",
+      "Farine de maïs"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le décret Pain de 1993 impose pour la Tradition une farine panifiable (généralement T65) sans aucun additif, ni surgélation au cours de la fabrication."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Pourquoi privilégie-t-on une farine de gruau pour les brioches et les croissants (PLF) ?",
+    "opts": [
+      "Elle est sans gluten",
+      "Elle est riche en protéines (gluten) pour retenir gaz et matières grasses",
+      "Elle contient déjà de la levure",
+      "Elle évite le tourage"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La farine de gruau (haute force boulangère W) forme un réseau glutineux résistant, indispensable pour supporter beaucoup de beurre et d'œufs."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Qu'est-ce qu'une « poolish » en panification ?",
+    "opts": [
+      "Un beurre de tourage sec",
+      "Une pré-fermentation liquide (tant pour tant eau/farine + peu de levure)",
+      "Un défaut de croûte cloquée",
+      "Une lame de scarifiage"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La poolish (hydratation 100 %, très peu de levure) fermente plusieurs heures avant le pétrissage et apporte arômes, extensibilité et meilleure conservation."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Quel est le rôle principal du sel dans une pâte levée (pain ou brioche) ?",
+    "opts": [
+      "Nourrir la levure",
+      "Donner du goût, renforcer le gluten, réguler la fermentation et favoriser la coloration",
+      "Blanchir la mie",
+      "Remplacer le beurre"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le sel améliore la tenue du réseau glutineux et freine la levure (ne jamais le mettre en contact direct avec la levure). En pain, la limite recommandée est d'environ 18 g/kg de farine."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "Que signifie un « taux d'hydratation à 70 % » pour une pâte à pain ?",
+    "opts": [
+      "70 % d'eau dans le poids total fini",
+      "700 g d'eau pour 1 000 g de farine",
+      "70 °C de température de cuisson",
+      "70 % d'humidité dans la chambre de pousse"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : En boulangerie, tous les pourcentages sont calculés par rapport au poids de la farine (base 100 %). 70 % d'hydratation = 700 g d'eau par kg de farine."
+  },
+  {
+    "cat": "Boulangerie",
+    "q": "À quelle température maximale les levures boulangères (Saccharomyces cerevisiae) sont-elles détruites lors de la cuisson ?",
+    "opts": [
+      "30 °C",
+      "40 °C",
+      "Vers 55 °C",
+      "100 °C"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : L'activité optimale de la levure se situe vers 25-28 °C ; elle ralentit dès 40 °C et les cellules meurent autour de 50-55 °C au début de la cuisson."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quelle farine est la plus adaptée pour réaliser une pâte feuilletée classique ?",
+    "opts": [
+      "Farine T45 ou T55",
+      "Farine T110",
+      "Farine de seigle T130",
+      "Farine de sarrasin"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : On utilise généralement de la T55 (ou un mélange T45/T55) pour obtenir un bon équilibre entre élasticité et extensibilité."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Pourquoi réalise-t-on une détrempe puis un tourage pour la pâte feuilletée ?",
+    "opts": [
+      "Pour incorporer de la levure",
+      "Pour créer une alternance de couches de pâte et de beurre",
+      "Pour cuire la farine",
+      "Pour réduire le taux de sucre"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : À la cuisson, l'eau contenue dans la détrempe et le beurre se transforme en vapeur, ce qui soulève les feuillets imperméabilisés par le beurre."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Pourquoi dessèche-t-on la panade de pâte à choux sur le feu avant d'incorporer les œufs ?",
+    "opts": [
+      "Pour caraméliser le beurre",
+      "Pour évaporer l'excès d'eau et permettre d'incorporer plus d'œufs",
+      "Pour tuer les levures",
+      "Pour refroidir la pâte"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le desséchage favorise l'empois d'amidon et garantit un bon développement des choux au four grâce à l'eau contenue dans les œufs."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quelle méthode de fabrication donne une pâte friable en limitant le développement du gluten ?",
+    "opts": [
+      "Le sablage (enrober la farine de beurre)",
+      "Le pétrissage intensif",
+      "Le tourage double",
+      "Le blanchiment"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : En sablage (pâte sablée), le beurre imperméabilise les particules de farine avant l'ajout des liquides, ce qui limite l'élasticité du gluten."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "À quelle température maximale doit-on cuire une crème anglaise ?",
+    "opts": [
+      "65 °C",
+      "82 °C à 85 °C",
+      "95 °C",
+      "100 °C (ébullition)"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Au-delà de 85 °C, les protéines du jaune d'œuf coagulent brutalement et la crème « tranche » (fait des grains)."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quelle meringue réalise-t-on en versant un sirop de sucre cuit à 118-121 °C sur des blancs montés ?",
+    "opts": [
+      "Meringue française",
+      "Meringue suisse",
+      "Meringue italienne",
+      "Meringue anglaise"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : La meringue italienne est cuite par le sirop bouillant (118-121 °C), ce qui la rend très stable et hygiénique pour les mousses et tartes meringuées."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quelle est la composition d'une crème diplomate ?",
+    "opts": [
+      "Crème anglaise + beurre",
+      "Crème pâtissière collée à la gélatine + crème fouettée",
+      "Crème d'amande + crème pâtissière",
+      "Mascarpone + meringue suisse"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La crème diplomate associe la richesse de la crème pâtissière (collée à la gélatine) et la légèreté de la crème fouettée."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quelle est la différence entre une crème mousseline et une crème chiboust ?",
+    "opts": [
+      "Mousseline = pâtissière + beurre ; Chiboust = pâtissière collée + meringue italienne",
+      "Ce sont deux noms pour la même crème",
+      "La mousseline ne contient pas de lait",
+      "La chiboust contient de la poudre d'amande"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : La mousseline (Paris-Brest, fraisier) est foisonnée au beurre pommade ; la chiboust (Saint-Honoré) est allégée à la meringue italienne."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quel est le taux minimal de matière grasse d'une crème liquide pour la monter facilement en chantilly ?",
+    "opts": [
+      "12 % à 15 %",
+      "20 %",
+      "30 % à 35 %",
+      "50 %"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : Il faut au moins 30 % (idéalement 35 %) de MG et une crème bien froide (+4 °C) pour que les globules gras emprisonnent les bulles d'air."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Comment utilise-t-on la gélatine en feuilles ou en poudre ?",
+    "opts": [
+      "Directement dans un liquide froid",
+      "Réhydratée à l'eau froide puis fondue dans une masse chaude hors du feu",
+      "Bouillie pendant 5 minutes",
+      "Mélangée à sec avec la farine"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : On hydrate la gélatine dans 5 à 6 fois son poids d'eau froide, puis on la fond hors du feu (une ébullition prolongée détruit son pouvoir gélifiant)."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quel est le taux minimal de matière grasse d'un beurre de tourage ?",
+    "opts": [
+      "60 %",
+      "75 %",
+      "82 % (souvent 84 % pour le beurre sec)",
+      "99 %"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : Un beurre légal contient au moins 82 % de MG. Le beurre de tourage (beurre sec) affiche souvent 84 % de MG pour une meilleure plasticité."
+  },
+  {
+    "cat": "Pâtisserie",
+    "q": "Quel phénomène provoque la coloration dorée et les arômes grillés des pâtisseries au four ?",
+    "opts": [
+      "La fermentation alcoolique",
+      "La réaction de Maillard et la caramélisation",
+      "L'émulsion",
+      "La cristallisation"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La réaction de Maillard (sucres + protéines) et la caramélisation des sucres donnent la couleur dorée et les arômes caractéristiques."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle est la courbe de tempérage classique d'un chocolat noir de couverture ?",
+    "opts": [
+      "45°C → 27°C → 31-32°C",
+      "50-55°C → 28-29°C → 31-32°C",
+      "40°C → 25°C → 28°C",
+      "60°C → 35°C → 38°C"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Fonte à 50-55 °C, cristallisation à 28-29 °C, puis remontée en température de travail à 31-32 °C pour un chocolat brillant et cassant."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle est la température de travail (remontée) d'un chocolat au lait de couverture ?",
+    "opts": [
+      "26-27 °C",
+      "29-30 °C",
+      "33-34 °C",
+      "36-37 °C"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La courbe du chocolat au lait est plus basse que celle du noir : fonte 45-50 °C → cristallisation 27-28 °C → travail 29-30 °C."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle est la courbe de tempérage d'un chocolat blanc de couverture ?",
+    "opts": [
+      "40-45°C → 26-27°C → 28-29°C",
+      "55°C → 30°C → 34°C",
+      "35°C → 20°C → 25°C",
+      "Le chocolat blanc ne se tempère pas"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Riche en beurre de cacao et en poudre de lait, le chocolat blanc craint la chaleur : fonte 40-45 °C, cristallisation 26-27 °C, travail 28-29 °C."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel taux minimal de beurre de cacao doit contenir un chocolat pour porter l'appellation « chocolat de couverture » ?",
+    "opts": [
+      "15 %",
+      "20 %",
+      "31 %",
+      "50 %"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : Un chocolat de couverture contient au minimum 31 % de beurre de cacao, ce qui assure la fluidité nécessaire pour les enrobages et moulages fins."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel est l'objectif physico-chimique du tempérage du chocolat ?",
+    "opts": [
+      "Évaporer l'eau du chocolat",
+      "Former des cristaux stables (forme bêta V) du beurre de cacao",
+      "Caraméliser le sucre",
+      "Aérer le chocolat"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le beurre de cacao est polymorphe. Seule la cristallisation en forme stable (bêta / forme V) garantit brillance, cassant net et rétractation au démoulage."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle est la cause principale du « blanchiment sucré » sur un bonbon de chocolat ?",
+    "opts": [
+      "Un excès de beurre de cacao",
+      "De la condensation (humidité) qui dissout puis recristallise le sucre en surface",
+      "Une cuisson trop longue",
+      "Un manque de lécithine"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le blanchiment sucré vient d'un choc thermique/humidité (sortie de frigo). Le blanchiment gras, lui, vient d'un mauvais tempérage ou d'une conservation trop chaude (> 20 °C)."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Qu'est-ce qu'une émulsion réussie lors de la réalisation d'une ganache ?",
+    "opts": [
+      "La séparation de l'huile et de l'eau",
+      "La dispersion fine des matières grasses du chocolat dans la phase aqueuse",
+      "La cristallisation du sucre",
+      "L'incorporation d'air au batteur"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : En versant le liquide chaud en 3 fois et en frictionnant au centre (noyau élastique et brillant), on crée une émulsion stable et lisse."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle est la température idéale de conservation des bonbons de chocolat ?",
+    "opts": [
+      "+2 °C à +4 °C",
+      "+14 °C à +18 °C (au sec, < 60 % d'humidité)",
+      "+22 °C à +25 °C",
+      "-18 °C"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le chocolat se conserve idéalement entre 14 °C et 18 °C, à l'abri de la lumière, des odeurs et de l'humidité (hygrométrie inférieure à 60 %)."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quel ingrédient limite la recristallisation (le « massage ») du saccharose en confiserie ?",
+    "opts": [
+      "Le beurre de cacao",
+      "Le sirop de glucose ou le sucre inverti",
+      "La farine T45",
+      "La levure chimique"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le sirop de glucose (anti-cristallisant) gêne le regroupement des molécules de saccharose dans les caramels, pâtes de fruits et sucres cuits."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quelle température correspond au stade du « grand cassé » (sucre tiré / soufflé) ?",
+    "opts": [
+      "105 °C",
+      "118 °C",
+      "145 °C à 155 °C",
+      "185 °C"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : Entre 145 °C et 155 °C, le sucre durcit et devient cassant comme du verre en refroidissant (au-delà de 160 °C, il caramélise)."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quelle est la particularité de la pectine NH par rapport à la pectine jaune (pâtes de fruits) ?",
+    "opts": [
+      "La pectine NH est thermoréversible, la pectine jaune est thermoirréversible",
+      "La pectine NH ne gélifie qu'avec du sel",
+      "La pectine jaune s'utilise uniquement à froid",
+      "Elles ont exactement le même comportement"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : La pectine NH fond à la chaleur et regélifie au froid (nappages, inserts). La pectine jaune crée un gel ferme définitif en milieu acide et riche en sucre (pâtes de fruits)."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "À quel degré Brix (extrait sec mesuré au réfractomètre) cuit-on généralement une pâte de fruits pour une bonne tenue et conservation ?",
+    "opts": [
+      "35° Brix",
+      "55° Brix",
+      "72° à 75° Brix",
+      "98° Brix"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : Autour de 72-75° Brix (environ 106-107 °C), la concentration en sucre et l'ajout d'acide citrique en fin de cuisson assurent une gélification nette et une longue conservation."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quel sucre de substitution utilise-t-on pour réaliser des pièces artistiques en sucre coulé/tiré très résistantes à l'humidité ?",
+    "opts": [
+      "Le lactose",
+      "L'isomalt",
+      "Le sucre glace amylacé",
+      "La cassonade"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : L'isomalt est peu hygroscopique (absorbe peu l'humidité) et ne caramélise pas à 160-170 °C, ce qui le rend idéal pour les décors artistiques durables."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Pourquoi ajoute-t-on de la crème de tartre ou du jus de citron dans un sucre cuit ?",
+    "opts": [
+      "Pour parfumer uniquement",
+      "Pour provoquer une légère inversion du saccharose et limiter le massage",
+      "Pour faire gonfler le sirop",
+      "Pour remplacer le thermomètre"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : L'acidité hydrolyse une partie du saccharose en glucose + fructose (sucre inverti), ce qui freine la recristallisation."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quelle est la principale différence entre un caramel mou (toffee) et un caramel dur ?",
+    "opts": [
+      "La température de cuisson (environ 118-122 °C pour un mou, 150-165 °C pour un dur)",
+      "Le caramel mou ne contient pas de sucre",
+      "Le caramel dur contient de la levure",
+      "Le caramel mou se cuit à 200 °C"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Plus on cuit haut, plus l'eau s'évapore et plus le caramel durcit en refroidissant (118-122 °C pour un caramel mou au beurre/crème)."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quel est l'intérêt d'utiliser du dextrose ou du sucre inverti dans une crème glacée ?",
+    "opts": [
+      "Colorer la glace",
+      "Augmenter le pouvoir antigel (PAC) pour garder une texture souple à -18 °C",
+      "Remplacer le lait entier",
+      "Augmenter le taux de matière grasse"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Ces sucres ont un Pouvoir Anti-Congelant (PAC) supérieur au saccharose, ce qui évite d'obtenir une glace trop dure au congélateur."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quelle est la teneur minimale en fruits d'un « Sorbet plein fruit » (hors fruits acides ou exotiques) ?",
+    "opts": [
+      "15 %",
+      "25 %",
+      "45 %",
+      "80 %"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : Un sorbet classique doit contenir au moins 25 % de fruits, mais l'appellation « Plein fruit » impose au minimum 45 % (20 % pour les fruits acides comme le citron)."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Que désigne le « foisonnement » (ou overrun) en glacerie ?",
+    "opts": [
+      "La pasteurisation du mix",
+      "Le pourcentage d'air incorporé dans le mix lors du turbinage",
+      "Le temps de maturation au froid",
+      "La quantité de sucre total"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : Le foisonnement apporte légèreté et onctuosité à la glace. En pâtisserie artisanale, il se situe souvent entre 25 % et 40 %."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "À quelle température maximale doit-on conserver une pâtisserie à base de crème pâtissière ?",
+    "opts": [
+      "+4 °C",
+      "+8 °C",
+      "+10 °C",
+      "+12 °C"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Les denrées très périssables comme les crèmes à base d'œufs et de lait doivent être conservées entre 0 °C et +4 °C."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "En liaison froide, en combien de temps maximum une crème pâtissière doit-elle passer de +63 °C à +10 °C ?",
+    "opts": [
+      "Moins de 2 heures",
+      "Moins de 4 heures",
+      "Moins de 6 heures",
+      "Une nuit entière"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Le refroidissement rapide (+63 °C → +10 °C en moins de 2 heures) évite la prolifération microbienne dans la zone dangereuse."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que signifie la mention DLC sur une étiquette alimentaire ?",
+    "opts": [
+      "Date Limite de Commercialisation",
+      "Date Limite de Consommation (impérative pour la sécurité sanitaire)",
+      "Durée Libre de Conservation",
+      "Date de Livraison Conseillée"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La DLC (« À consommer jusqu'au... ») concerne les produits très périssables. Au-delà, le produit est impropre à la consommation (contrairement à la DDM)."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que représente la règle des « 5M » en méthode HACCP ?",
+    "opts": [
+      "Matière, Milieu, Méthode, Matériel, Main-d'œuvre",
+      "Mélange, Montage, Moulage, Mûrissement, Mise en place",
+      "Marge, Menu, Marché, Montant, Magasin",
+      "Microbe, Moisissure, Ménage, Masque, Mains"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Les 5M permettent d'analyser toutes les sources possibles de contamination en laboratoire : Matière, Milieu, Méthode, Matériel et Main-d'œuvre."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que signifie le principe de la « marche en avant » dans un laboratoire ?",
+    "opts": [
+      "Travailler plus vite",
+      "Organiser les flux (dans l'espace ou dans le temps) pour que le propre ne croise jamais le sale",
+      "Ranger les stocks du plus lourd au plus léger",
+      "Cuire tous les produits à la suite"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La marche en avant évite les contaminations croisées : réception/décartonnage → stockage → fabrication → produit fini, sans retour en arrière."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Combien d'allergènes majeurs à déclaration obligatoire (ADO) sont recensés par la réglementation européenne ?",
+    "opts": [
+      "6",
+      "10",
+      "14",
+      "24"
+    ],
+    "ans": 2,
+    "exp": "Minute Techno : Il existe 14 allergènes majeurs (gluten, œufs, lait, fruits à coque, arachides, soja, sésame, sulfites, etc.) à afficher obligatoirement pour le consommateur."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Comment doit-on décongeler une purée de fruits ou un produit pâtissier en laboratoire ?",
+    "opts": [
+      "À température ambiante sur le tour",
+      "En enceinte réfrigérée (entre 0 °C et +4 °C)",
+      "Près du four pour aller plus vite",
+      "Dans l'eau chaude du plongeoir"
+    ],
+    "ans": 1,
+    "exp": "Minute Techno : La décongélation doit impérativement se faire au froid positif (0 à +4 °C) pour bloquer la multiplication bactérienne (jamais à température ambiante)."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle est la différence entre un produit détergent et un produit désinfectant ?",
+    "opts": [
+      "Le détergent élimine les salissures visibles (graisses, sucres) ; le désinfectant détruit les micro-organismes",
+      "Ce sont deux synonymes",
+      "Le désinfectant s'applique toujours avant le nettoyage",
+      "Le détergent ne se rince jamais"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : On ne désinfecte bien que ce qui est propre ! L'ordre est : prélavage → nettoyage (détergent) → rinçage → désinfection (avec temps de contact) → rinçage final."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle bactérie pathogène est particulièrement redoutée car elle continue de se multiplier même au réfrigérateur (+4 °C) ?",
+    "opts": [
+      "Listeria monocytogenes",
+      "Saccharomyces cerevisiae",
+      "Bifidobacterium",
+      "Lactobacillus"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Listeria monocytogenes est une bactérie psychrotrophe : elle se développe même à +4 °C, d'où l'importance vitale du nettoyage des chambres froides et du respect des DLC."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Dans le cercle de Sinner (TACT), quels sont les 4 paramètres d'un nettoyage efficace ?",
+    "opts": [
+      "Température, Action mécanique, Chimie (concentration), Temps de contact",
+      "Traçabilité, Allergènes, Cuisson, Transport",
+      "Tourage, Apprêt, Cuisson, Tempérage",
+      "Température, Air, Contact, Stockage"
+    ],
+    "ans": 0,
+    "exp": "Minute Techno : Si l'un des 4 facteurs (Température, Action mécanique, Chimie, Temps) diminue, il faut compenser en augmentant un autre pour garder la même efficacité."
+  }
+];
+
+const THEMES = ["Tous les thèmes", ...new Set(QUESTIONS.map(q => q.cat))];
+let selectedTheme = "Tous les thèmes";
+let sessionQuestions = [];
+let current = 0;
+let score = 0;
+let deferredPrompt = null;
+
+// Build theme chips
+const chipsEl = document.getElementById('themeChips');
+THEMES.forEach(theme => {
+  const btn = document.createElement('button');
+  btn.className = 'chip' + (theme === selectedTheme ? ' active' : '');
+  const count = theme === "Tous les thèmes" ? QUESTIONS.length : QUESTIONS.filter(q => q.cat === theme).length;
+  btn.textContent = `${theme} (${count})`;
+  btn.onclick = () => {
+    selectedTheme = theme;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  };
+  chipsEl.appendChild(btn);
+});
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// PWA Install Prompt
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  } else {
+    document.getElementById('iosModal').classList.remove('hidden');
+  }
+});
+
+function closeModal() {
+  document.getElementById('iosModal').classList.add('hidden');
+}
+
+function goHome() {
+  document.getElementById('homeScreen').classList.remove('hidden');
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startQuiz(limit) {
+  const pool = selectedTheme === "Tous les thèmes"
+    ? QUESTIONS
+    : QUESTIONS.filter(q => q.cat === selectedTheme);
+
+  const shuffled = shuffle(pool);
+  sessionQuestions = (limit > 0 && shuffled.length > limit) ? shuffled.slice(0, limit) : shuffled;
+
+  current = 0;
+  score = 0;
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = sessionQuestions[current];
+  document.getElementById('qCounter').textContent = `Question ${current + 1} / ${sessionQuestions.length}`;
+  document.getElementById('qCategory').textContent = q.cat;
+  document.getElementById('progressFill').style.width = `${(current / sessionQuestions.length) * 100}%`;
+  document.getElementById('qText').textContent = q.q;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('nextBtn').classList.add('hidden');
+
+  q.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(idx, btn);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, clickedBtn) {
+  const q = sessionQuestions[current];
+  const buttons = document.querySelectorAll('.opt-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  if (idx === q.ans) {
+    clickedBtn.classList.add('correct');
+    score++;
+  } else {
+    clickedBtn.classList.add('wrong');
+    buttons[q.ans].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  fb.textContent = q.exp;
+  fb.style.display = 'block';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = current === sessionQuestions.length - 1 ? 'Voir mon résultat' : 'Question suivante →';
+  nextBtn.classList.remove('hidden');
+}
+
+function nextQuestion() {
+  current++;
+  if (current < sessionQuestions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  const total = sessionQuestions.length;
+  document.getElementById('finalScore').textContent = `${score}/${total}`;
+
+  const ratio = score / total;
+  let msg = "Bon début ! Continuez à réviser avec nos fiches.";
+  if (ratio >= 0.8) msg = "Excellent niveau ! Vous maîtrisez la technologie professionnelle.";
+  else if (ratio >= 0.6) msg = "Très bien ! Encore quelques points techno à consolider.";
+  document.getElementById('resultMsg').textContent = msg;
+}
+</script>
+</body>
+</html>
