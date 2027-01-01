@@ -4,10 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Quiz Techno | Atelier Chef Jako</title>
-  <meta name="description" content="Révisez la technologie : Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie et HACCP avec l'application Atelier Chef Jako." />
+  <meta name="description" content="Révisez la technologie (250 questions) : Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie et HACCP avec l'application Atelier Chef Jako." />
   <meta name="theme-color" content="#3E2723" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "d93693af-43eb-44a8-97d1-d9e8076204dd",
+        serviceWorkerPath: "/quiz-techno/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/quiz-techno/" },
+        notifyButton: { enable: false }
+      });
+      if (typeof updateNotifButton === "function") updateNotifButton();
+    });
+  </script>
   <style>
     :root {
       --bg: #FFFBF5;
@@ -18,10 +31,12 @@
       --accent-dark: #A66E28;
       --text: #2C1E1A;
       --muted: #6D5D57;
-      --ok: #2E7D32;
-      --ok-bg: #E8F5E9;
-      --ko: #C62828;
-      --ko-bg: #FFEBEE;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --ok-border: #16A34A;
+      --ko: #991B1B;
+      --ko-bg: #FEF2F2;
+      --ko-border: #DC2626;
       --border: #EFE5D8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -81,7 +96,7 @@
       margin-bottom: 10px;
     }
     h1 { font-size: 1.35rem; margin-bottom: 8px; color: var(--primary); }
-    h2 { font-size: 1.12rem; margin-bottom: 12px; color: var(--primary); line-height: 1.35; }
+    h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--primary); line-height: 1.38; }
     p { line-height: 1.5; color: var(--muted); font-size: 0.92rem; }
     .theme-label {
       font-size: 0.82rem;
@@ -102,7 +117,7 @@
       color: var(--text);
       padding: 7px 11px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
@@ -121,7 +136,7 @@
       border: none;
       border-radius: 12px;
       padding: 13px 16px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
@@ -173,7 +188,7 @@
       background: #EFE5D8;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .progress-fill {
       height: 100%;
@@ -181,35 +196,57 @@
       width: 0%;
       transition: width 0.3s ease;
     }
-    .options { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .q-cat-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .options { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .opt-btn {
       text-align: left;
       background: #FFFBF5;
       border: 2px solid var(--border);
       border-radius: 12px;
-      padding: 13px 14px;
-      font-size: 0.93rem;
+      padding: 12px 14px;
+      font-size: 0.92rem;
       color: var(--text);
       font-weight: 600;
       cursor: pointer;
+      line-height: 1.35;
       transition: border-color 0.2s, background 0.2s;
     }
     .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
-    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
-    .opt-btn.wrong { background: var(--ko-bg); border-color: var(--ko); color: var(--ko); }
+    .opt-btn.correct { background: #DCFCE7; border-color: var(--ok-border); color: var(--ok); }
+    .opt-btn.wrong { background: #FEE2E2; border-color: var(--ko-border); color: var(--ko); }
     .feedback {
       margin-top: 14px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: #FBF5EC;
-      border-left: 4px solid var(--accent);
-      font-size: 0.89rem;
+      font-size: 0.88rem;
       line-height: 1.45;
       display: none;
     }
+    .feedback.correct {
+      background: var(--ok-bg);
+      border: 1px solid #BBF7D0;
+      border-left: 4px solid var(--ok-border);
+      color: var(--ok);
+    }
+    .feedback.wrong {
+      background: var(--ko-bg);
+      border: 1px solid #FECACA;
+      border-left: 4px solid var(--ko-border);
+      color: var(--ko);
+    }
     .score-circle {
-      width: 112px;
-      height: 112px;
+      width: 124px;
+      height: 124px;
       border-radius: 50%;
       background: #F6EAD8;
       border: 4px solid var(--accent);
@@ -217,10 +254,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 12px auto 16px;
+      margin: 12px auto 14px;
     }
-    .score-num { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
-    .score-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .score-num { font-size: 1.85rem; font-weight: 800; color: var(--primary); }
+    .score-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
     .promo-box {
       background: linear-gradient(135deg, #FFF7EB, #F8E8D0);
       border: 2px solid var(--accent);
@@ -230,6 +267,37 @@
     }
     .promo-box h3 { color: var(--primary); font-size: 1.02rem; margin-bottom: 6px; }
     .promo-box p { font-size: 0.87rem; color: var(--text); margin-bottom: 8px; }
+    .book-banner {
+      background: #FFFBF5;
+      border: 1.5px solid #EBD7BC;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .book-banner-text {
+      font-size: 0.84rem;
+      color: #4A3B2C;
+      flex: 1;
+      min-width: 180px;
+      line-height: 1.4;
+    }
+    .book-banner-text strong { color: var(--accent-dark); }
+    .btn-amazon {
+      background: var(--accent);
+      color: #FFF;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-block;
+    }
     .footer-meta {
       text-align: center;
       font-size: 0.74rem;
@@ -245,7 +313,7 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 30;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
     }
@@ -255,14 +323,14 @@
       align-items: center;
       text-decoration: none;
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       gap: 3px;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 10px;
     }
     .nav-item.active { color: var(--primary); background: #F6EAD8; }
-    .nav-icon { font-size: 1.2rem; }
+    .nav-icon { font-size: 1.15rem; }
     .hidden { display: none !important; }
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
@@ -272,14 +340,190 @@
     .modal-card {
       background: #FFF; border-radius: 16px; padding: 20px; max-width: 380px; width: 100%;
     }
+
+    .share-bar {
+      background: linear-gradient(135deg, #FBF2E3, #F5E1C2);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .share-bar strong { color: var(--primary); font-size: 0.92rem; display: block; }
+    .share-bar p { color: var(--muted); font-size: 0.8rem; margin: 0; }
+    .share-btn-main {
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .share-btn-main:active { transform: scale(0.97); }
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .share-net {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #FFF;
+      border: none;
+      cursor: pointer;
+    }
+    .sn-wa { background: #25D366; }
+    .sn-fb { background: #1877F2; }
+    .sn-x { background: #111111; }
+    .sn-li { background: #0A66C2; }
+    .sn-mail { background: #5D4037; }
+    .sn-copy { background: var(--accent); }
+    .copy-ok {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ok);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .welcome-strip {
+      background: linear-gradient(90deg, #C88A3E, #B5782F);
+      color: #FFFBF5;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      letter-spacing: 0.2px;
+      line-height: 1.3;
+    }
+    .welcome-strip span {
+      opacity: 0.95;
+      font-weight: 500;
+    }
+
+    .daily-card {
+      background: linear-gradient(135deg, #3E2723, #4E342E);
+      color: #FFFBF5;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 4px 14px rgba(62,39,35,0.12);
+    }
+    .daily-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .daily-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #F8D9A8;
+    }
+    .streak-pill {
+      background: rgba(200,138,62,0.28);
+      border: 1px solid var(--accent);
+      color: #FFFBF5;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .daily-card p {
+      color: #F5E6D3;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+    .daily-btn {
+      background: var(--accent);
+      color: #FFF;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    .daily-btn.done {
+      background: #2E7D32;
+    }
+    .ctx-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 10px;
+      background: #FFF7EB;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .score-card-wrap {
+      margin: 14px 0;
+      text-align: center;
+    }
+    #scoreCanvas {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(62,39,35,0.18);
+      border: 2px solid var(--accent);
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .notif-btn {
+      background: rgba(255,251,245,0.14);
+      color: #FFFBF5;
+      border: 1px solid #E6C79C;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .notif-btn.active {
+      background: rgba(46,125,50,0.35);
+      border-color: #81C784;
+    }
   </style>
 </head>
 <body>
 
+<div class="welcome-strip">
+  👋 Bienvenue sur Quiz Techno <span>• Révisez gratuitement avec Atelier Chef Jako</span>
+</div>
+
 <header>
   <div class="brand">
     <span class="brand-title">Atelier Chef Jako</span>
-    <span class="brand-sub">Quiz Techno • Boulangerie &amp; Pâtisserie</span>
+    <span class="brand-sub">Quiz Techno • 250 Questions Pro</span>
   </div>
   <a class="site-link" href="https://www.chefjako.fr" target="_blank" rel="noopener">chefjako.fr ↗</a>
 </header>
@@ -294,27 +538,48 @@
     <button id="installBtn" class="install-btn">📲 Installer</button>
   </div>
 
+  <!-- Barre de partage visible -->
+  <div class="share-bar">
+    <div>
+      <strong>Partagez le Quiz Techno</strong>
+      <p>Aidez vos collègues, élèves ou amis à réviser !</p>
+    </div>
+    <button class="share-btn-main" onclick="openShare()">📤 Partager</button>
+  </div>
+
+  <!-- DÉFI DU JOUR -->
+  <section id="dailyCard" class="daily-card">
+    <div class="daily-top">
+      <span class="daily-title">🔥 Défi du jour</span>
+      <span id="streakBadge" class="streak-pill">Série : 0 jour</span>
+    </div>
+    <p id="dailyDesc">1 question bonus chaque jour pour garder les réflexes pro.</p>
+    <button id="dailyBtn" class="daily-btn" onclick="startDailyChallenge()">Relever le défi du jour →</button>
+    <button id="notifBtn" class="notif-btn" onclick="enableNotifications()">🔔 Activer le rappel du Défi du jour</button>
+  </section>
+
   <!-- ÉCRAN D'ACCUEIL -->
   <section id="homeScreen" class="card">
-    <span class="badge">Quiz Techno • 50 Questions</span>
+    <span class="badge">Quiz Techno • 250 Questions</span>
     <h1>Révisez la Technologie Pro</h1>
-    <p>Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie &amp; HACCP : entraînez-vous avec la <strong>Minute Techno</strong> après chaque réponse.</p>
+    <p>Boulangerie, Farines, Pâtisserie, Chocolaterie, Confiserie, Glacerie &amp; HACCP : entraînez-vous avec note sur 20 et explications immédiates.</p>
 
     <span class="theme-label">Choisissez un thème :</span>
     <div id="themeChips" class="chips"></div>
 
-    <button class="btn" onclick="startQuiz(10)">⚡ Session Express (10 questions)</button>
-    <button class="btn btn-accent" onclick="startQuiz(0)">📚 Toutes les questions du thème</button>
-    <a class="btn btn-outline" href="https://www.chefjako.fr" target="_blank" rel="noopener">Découvrir chefjako.fr</a>
+    <button class="btn" onclick="startQuiz(10)">⚡ Session Express (10 questions • Note /20)</button>
+    <button class="btn btn-accent" onclick="startQuiz(20)">🎯 Session Examen (20 questions)</button>
+    <button class="btn btn-outline" onclick="startQuiz(0)">📚 Toutes les questions du thème</button>
   </section>
 
   <!-- ÉCRAN QUIZ -->
   <section id="quizScreen" class="card hidden">
     <div class="progress-wrap">
       <span id="qCounter">Question 1 / 10</span>
-      <span id="qCategory">Boulangerie</span>
+      <span id="liveScore">Score : 0/0</span>
     </div>
     <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+    <span id="qCategory" class="q-cat-pill">Boulangerie</span>
     <h2 id="qText"></h2>
     <div id="optionsContainer" class="options"></div>
     <div id="feedbackBox" class="feedback"></div>
@@ -325,11 +590,16 @@
   <section id="resultScreen" class="card hidden">
     <span class="badge">Bilan de votre session</span>
     <div class="score-circle">
-      <span id="finalScore" class="score-num">0/10</span>
-      <span class="score-lbl">SCORE</span>
+      <span id="finalNote" class="score-num">0 / 20</span>
+      <span id="finalRaw" class="score-lbl">0 sur 10</span>
     </div>
     <h2 id="resultMsg" style="text-align:center;"></h2>
-    <button class="btn btn-outline" onclick="goHome()">🔄 Choisir un autre thème / Recommencer</button>
+    <div class="score-card-wrap">
+      <canvas id="scoreCanvas" width="720" height="720"></canvas>
+      <button class="btn btn-accent" onclick="shareScoreCard()">🖼️ Partager / Télécharger ma carte de score</button>
+    </div>
+    <button class="btn" onclick="replaySame()">🔄 Nouvelle série aléatoire</button>
+    <button class="btn btn-outline" onclick="goHome()">📂 Changer de thème</button>
 
     <div class="promo-box">
       <h3>Passez à la pratique avec Atelier Chef Jako</h3>
@@ -339,12 +609,20 @@
     </div>
   </section>
 
+  <!-- ENCART LIVRES AMAZON (visible partout) -->
+  <div class="book-banner">
+    <div class="book-banner-text">
+      📖 <strong>Révisez vos épreuves avec méthode :</strong> retrouvez mes carnets de recettes d'examen et manuels techniques sur Amazon.
+    </div>
+    <a href="https://www.amazon.fr/stores/author/B0H2ZGW58G/allbooks" target="_blank" rel="noopener" class="btn-amazon">Voir mes livres</a>
+  </div>
+
   <div class="footer-meta">
-    Atelier Chef Jako • chefjako.fr • SIRET 44202312300049
+    Outil d'entraînement offert par <strong>Atelier Chef Jako</strong> • chefjako.fr • SIRET 44202312300049
   </div>
 </main>
 
-<!-- BARRE DE NAVIGATION FIXE -->
+<!-- BARRE DE NAVIGATION FIXE (4 onglets) -->
 <nav class="bottom-nav">
   <a href="#" class="nav-item active" onclick="goHome(); return false;">
     <span class="nav-icon">📝</span>
@@ -358,6 +636,10 @@
     <span class="nav-icon">🧰</span>
     <span>Outils</span>
   </a>
+  <a href="https://www.amazon.fr/stores/author/B0H2ZGW58G/allbooks" target="_blank" rel="noopener" class="nav-item">
+    <span class="nav-icon">📖</span>
+    <span>Livres</span>
+  </a>
 </nav>
 
 <!-- MODAL GUIDE IPHONE / MANUEL -->
@@ -370,10 +652,196 @@
   </div>
 </div>
 
+<!-- MODAL PARTAGE RÉSEAUX SOCIAUX -->
+<div id="shareModal" class="modal-bg hidden" onclick="closeShareModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h2>Partager le Quiz Techno</h2>
+    <p id="sharePreviewText" style="margin-bottom:8px; font-size:0.85rem;"></p>
+    <div class="share-grid">
+      <a id="shWa" class="share-net sn-wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="shFb" class="share-net sn-fb" target="_blank" rel="noopener">Facebook</a>
+      <a id="shX" class="share-net sn-x" target="_blank" rel="noopener">X (Twitter)</a>
+      <a id="shLi" class="share-net sn-li" target="_blank" rel="noopener">LinkedIn</a>
+      <a id="shMail" class="share-net sn-mail">E-mail</a>
+      <button class="share-net sn-copy" onclick="copyShareLink()">📋 Copier le lien</button>
+    </div>
+    <div id="copyOk" class="copy-ok">✅ Lien copié dans le presse-papiers !</div>
+    <button class="btn btn-outline" onclick="closeShareModal()">Fermer</button>
+  </div>
+</div>
+
 <script>
 const QUESTIONS = [
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Qu'appelle-t-on 'l'apprêt' ?",
+    "opts": [
+      "Le pétrissage initial",
+      "La seconde fermentation après façonnage avant cuisson",
+      "Le brossage des pâtons",
+      "Le temps de cuisson"
+    ],
+    "ans": 1,
+    "exp": "L'apprêt intervient entre le façonnage de la pièce et son enfournement."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Qu'est-ce que 'bassiner' une pâte en boulangerie ?",
+    "opts": [
+      "Ajouter de la levure en fin de pétrissage",
+      "Ajouter un reliquat d'eau en cours ou fin de pétrissage",
+      "Saupoudrer de farine avant la mise au four",
+      "Dorer à l'œuf"
+    ],
+    "ans": 1,
+    "exp": "Le bassinage consiste à apporter un supplément d'eau pour hydrater davantage la pâte sans détruire le réseau."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quelle est la température normale de sortie de pétrin pour une pâte à pain de tradition ?",
+    "opts": [
+      "18 - 20 °C",
+      "23 - 25 °C",
+      "30 - 32 °C",
+      "35 - 38 °C"
+    ],
+    "ans": 1,
+    "exp": "Une température comprise entre 23 °C et 25 °C est idéale pour un départ équilibré de la fermentation."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Comment appelle-t-on le résultat de la coupure de lame sur le pâton après cuisson ?",
+    "opts": [
+      "Le grignage",
+      "Le crémage",
+      "Le serrage",
+      "Le turbinage"
+    ],
+    "ans": 0,
+    "exp": "Le coup de lame crée la 'grigne', zone où les gaz s'échappent harmonieusement pendant la pousse au four."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Dans le tourage de la pâte levée feuilletée (PLF), qu'est-ce qu'un 'tour double' ?",
+    "opts": [
+      "Plier le pâton en trois",
+      "Plier les deux extrémités au centre puis replier en deux (pliage portefeuille)",
+      "Faire deux tours simples d'affilée sans repos",
+      "Tourner le pâton deux fois de 90 degrés"
+    ],
+    "ans": 1,
+    "exp": "Le tour double (ou portefeuille) correspond à 4 feuillets de beurre, contre 3 pour le tour simple."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quelle est la température maximale d'une étuve de pousse pour les croissants ?",
+    "opts": [
+      "22 °C",
+      "27 - 28 °C",
+      "35 °C",
+      "45 °C"
+    ],
+    "ans": 1,
+    "exp": "Au-delà de 28-29 °C, le beurre de tourage fond et s'échappe des feuillets, gâchant le feuilletage."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Dans une pâte levée, que produit la fermentation de la levure à partir des sucres simples ?",
+    "opts": [
+      "De l'azote et de l'acide acétique",
+      "Du dioxyde de carbone (CO₂) et de l'alcool (éthanol)",
+      "De l'oxygène et de l'eau pure",
+      "De l'acide citrique"
+    ],
+    "ans": 1,
+    "exp": "La fermentation alcoolique produit du CO₂ (qui fait lever la pâte) et de l'éthanol (qui s'évapore à la cuisson)."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quel est l'effet d'un excès de sel dans une pâte à pain ?",
+    "opts": [
+      "Une fermentation explosive",
+      "Un blocage de la fermentation et une croûte trop rouge",
+      "Une pâte liquide et collante",
+      "Un goût fade"
+    ],
+    "ans": 1,
+    "exp": "L'excès de sel inhibe la levure par pression osmotique et accentue la coloration de la croûte."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quel ingrédient apporte de l'extensibilité et de la conservation aux pains viennois ?",
+    "opts": [
+      "Le sel supplémentaire",
+      "Les matières grasses et le lait en poudre",
+      "La levure chimique",
+      "Le son de blé"
+    ],
+    "ans": 1,
+    "exp": "Le lait et les matières grasses assouplissent la mie, adoucissent le goût et retardent le rassissement."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Pourquoi utilise-t-on un four à sole plutôt qu'un four ventilé pour cuire le pain traditionnel ?",
+    "opts": [
+      "Pour économiser de l'énergie",
+      "Pour transmettre la chaleur par conduction directe par le bas et emmagasiner la buée sans la disperser",
+      "Pour aller deux fois plus vite",
+      "Pour éviter de grigner"
+    ],
+    "ans": 1,
+    "exp": "La sole chaude transmet une vive impulsion thermique à la base du pâton, favorisant son déploiement."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quel est l'impact d'une eau de coulage trop froide sur une pâte levée ?",
+    "opts": [
+      "La pâte fermente trop vite",
+      "La fermentation est bloquée ou très ralentie, la pâte manque de force",
+      "La pâte devient collante",
+      "Le sel ne fond pas"
+    ],
+    "ans": 1,
+    "exp": "La levure est engourdie sous 20 °C, ce qui retarde la production de gaz carbonique."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Pourquoi dore-t-on les viennoiseries avec précaution au pinceau avant l'enfournement ?",
+    "opts": [
+      "Pour ne pas abîmer le four",
+      "Pour éviter de faire couler de la dorure sur la tranche feuilletée, ce qui collerait les feuillets",
+      "Pour ne pas refroidir la pâte",
+      "Pour éviter que le jaune ne s'évapore"
+    ],
+    "ans": 1,
+    "exp": "La dorure coulant sur le feuilletage cuit et empêche l'expansion libre des couches au four."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Pourquoi laisse-t-on reposer les pâtons après division (temps de détente) ?",
+    "opts": [
+      "Pour que le sel agisse",
+      "Pour relâcher les tensions élastiques du gluten et faciliter le façonnage sans déchirer la pâte",
+      "Pour refroidir la pâte",
+      "Pour sécher la croûte"
+    ],
+    "ans": 1,
+    "exp": "La détente (10 à 20 min) est essentielle pour que le gluten décontracté se prête au façonnage."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Qu'appelle-t-on le 'ressuage' du pain ou de la viennoiserie après cuisson ?",
+    "opts": [
+      "Le temps d'emballage",
+      "La période où le produit chaud perd son humidité résiduelle et son gaz carbonique à l'air libre",
+      "La dorure finale",
+      "Le passage au congélateur"
+    ],
+    "ans": 1,
+    "exp": "Le ressuage sur grille permet d'évacuer la vapeur d'eau sans ramollir la croûte."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
     "q": "À quoi correspond l'étape d'« autolyse » en panification ?",
     "opts": [
       "Un repos de la farine et de l'eau seules avant l'ajout du sel et de la levure",
@@ -382,10 +850,10 @@ const QUESTIONS = [
       "Le refroidissement du pain sur grille"
     ],
     "ans": 0,
-    "exp": "Minute Techno : L'autolyse (20 min à 1 h) hydrate l'amidon et facilite la formation du réseau glutineux, réduisant le temps de pétrissage et améliorant l'extensibilité."
+    "exp": "L'autolyse (20 min à 1 h) hydrate l'amidon et facilite la formation du réseau glutineux, réduisant le temps de pétrissage et améliorant l'extensibilité."
   },
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "Comment calcule-t-on la température de l'eau de coulage avec la règle de la température de base ?",
     "opts": [
       "T° de base - (T° farine + T° fournil)",
@@ -394,10 +862,10 @@ const QUESTIONS = [
       "T° fournil - T° farine"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Pour obtenir une pâte en fin de pétrissage à la bonne température (souvent 23-24 °C), on applique : T° eau = T° de base - (T° farine + T° fournil)."
+    "exp": "Pour obtenir une pâte en fin de pétrissage à la bonne température (souvent 23-24 °C), on applique : T° eau = T° de base - (T° farine + T° fournil)."
   },
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "Qu'appelle-t-on le « pointage » en boulangerie ?",
     "opts": [
       "La cuisson au four",
@@ -406,10 +874,10 @@ const QUESTIONS = [
       "La dorure des viennoiseries"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le pointage est la première fermentation (avant division et façonnage) qui développe les arômes et la force de la pâte. L'apprêt est la fermentation finale après façonnage."
+    "exp": "Le pointage est la première fermentation (avant division et façonnage) qui développe les arômes et la force de la pâte."
   },
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "Quel est le rôle principal de la buée (vapeur d'eau) injectée à l'enfournement du pain ?",
     "opts": [
       "Refroidir la sole du four",
@@ -418,10 +886,10 @@ const QUESTIONS = [
       "Raccourcir le temps de cuisson de moitié"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La buée retarde la formation de la croûte pour laisser le pain gonfler (grignes bien ouvertes) et gélatinise l'amidon en surface pour la brillance."
+    "exp": "La buée retarde la formation de la croûte pour laisser le pain gonfler (grignes bien ouvertes) et gélatinise l'amidon en surface pour la brillance."
   },
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "Quelle farine est la plus utilisée pour fabriquer une baguette de Tradition française ?",
     "opts": [
       "Farine T45",
@@ -430,22 +898,10 @@ const QUESTIONS = [
       "Farine de maïs"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le décret Pain de 1993 impose pour la Tradition une farine panifiable (généralement T65) sans aucun additif, ni surgélation au cours de la fabrication."
+    "exp": "Le décret Pain de 1993 impose pour la Tradition une farine panifiable (généralement T65) sans aucun additif, ni surgélation au cours de la fabrication."
   },
   {
-    "cat": "Boulangerie",
-    "q": "Pourquoi privilégie-t-on une farine de gruau pour les brioches et les croissants (PLF) ?",
-    "opts": [
-      "Elle est sans gluten",
-      "Elle est riche en protéines (gluten) pour retenir gaz et matières grasses",
-      "Elle contient déjà de la levure",
-      "Elle évite le tourage"
-    ],
-    "ans": 1,
-    "exp": "Minute Techno : La farine de gruau (haute force boulangère W) forme un réseau glutineux résistant, indispensable pour supporter beaucoup de beurre et d'œufs."
-  },
-  {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "Qu'est-ce qu'une « poolish » en panification ?",
     "opts": [
       "Un beurre de tourage sec",
@@ -454,10 +910,10 @@ const QUESTIONS = [
       "Une lame de scarifiage"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La poolish (hydratation 100 %, très peu de levure) fermente plusieurs heures avant le pétrissage et apporte arômes, extensibilité et meilleure conservation."
+    "exp": "La poolish (hydratation 100 %, très peu de levure) fermente plusieurs heures avant le pétrissage et apporte arômes, extensibilité et meilleure conservation."
   },
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "Quel est le rôle principal du sel dans une pâte levée (pain ou brioche) ?",
     "opts": [
       "Nourrir la levure",
@@ -466,10 +922,10 @@ const QUESTIONS = [
       "Remplacer le beurre"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le sel améliore la tenue du réseau glutineux et freine la levure (ne jamais le mettre en contact direct avec la levure). En pain, la limite recommandée est d'environ 18 g/kg de farine."
+    "exp": "Le sel améliore la tenue du réseau glutineux et freine la levure (ne jamais le mettre en contact direct avec la levure)."
   },
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "Que signifie un « taux d'hydratation à 70 % » pour une pâte à pain ?",
     "opts": [
       "70 % d'eau dans le poids total fini",
@@ -478,10 +934,10 @@ const QUESTIONS = [
       "70 % d'humidité dans la chambre de pousse"
     ],
     "ans": 1,
-    "exp": "Minute Techno : En boulangerie, tous les pourcentages sont calculés par rapport au poids de la farine (base 100 %). 70 % d'hydratation = 700 g d'eau par kg de farine."
+    "exp": "En boulangerie, tous les pourcentages sont calculés par rapport au poids de la farine (base 100 %). 70 % d'hydratation = 700 g d'eau par kg de farine."
   },
   {
-    "cat": "Boulangerie",
+    "cat": "Boulangerie & Viennoiserie",
     "q": "À quelle température maximale les levures boulangères (Saccharomyces cerevisiae) sont-elles détruites lors de la cuisson ?",
     "opts": [
       "30 °C",
@@ -490,130 +946,658 @@ const QUESTIONS = [
       "100 °C"
     ],
     "ans": 2,
-    "exp": "Minute Techno : L'activité optimale de la levure se situe vers 25-28 °C ; elle ralentit dès 40 °C et les cellules meurent autour de 50-55 °C au début de la cuisson."
+    "exp": "L'activité optimale de la levure se situe vers 25-28 °C ; elle ralentit dès 40 °C et les cellules meurent autour de 50-55 °C au début de la cuisson."
   },
   {
-    "cat": "Pâtisserie",
-    "q": "Quelle farine est la plus adaptée pour réaliser une pâte feuilletée classique ?",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quelle est la principale différence entre un levain naturel (levain-chef) et la levure boulangère industrielle ?",
     "opts": [
-      "Farine T45 ou T55",
-      "Farine T110",
-      "Farine de seigle T130",
-      "Farine de sarrasin"
+      "Le levain ne contient que des levures chimiques",
+      "Le levain est une symbiose de levures sauvages et de bactéries lactiques/acétiques",
+      "La levure industrielle est plus acide que le levain",
+      "Le levain ne produit pas de CO₂"
+    ],
+    "ans": 1,
+    "exp": "Le levain associe des levures sauvages (qui font lever) et des bactéries lactiques (qui acidifient la pâte, développent les arômes et prolongent la conservation)."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quel est le rôle du « rabat » (ou soufflage) effectué au cours du pointage d'une pâte à pain ?",
+    "opts": [
+      "Refroidir la pâte à 0 °C",
+      "Dégazer partiellement, égaliser la température et redonner de la force au réseau glutineux",
+      "Ajouter le sel en fin de fermentation",
+      "Sécher la surface du pâton"
+    ],
+    "ans": 1,
+    "exp": "Le rabat redistribue les levures et les sucres, chasse l'excès de CO₂ et renforce la ténacité de la pâte."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Qu'appelle-t-on le « pétrissage en autolyse » suivi d'un « pétrissage amélioré » ?",
+    "opts": [
+      "Un pétrissage très long à vitesse rapide qui blanchit la mie",
+      "Un pétrissage modéré préservant les arômes et les pigments caroténoïdes (mie crème)",
+      "Un pétrissage sans eau",
+      "Un pétrissage uniquement à la main"
+    ],
+    "ans": 1,
+    "exp": "Le pétrissage amélioré limite l'oxydation de la pâte : la mie reste crème, alvéolée et très aromatique."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Dans la fabrication des croissants (PLF), combien de feuillets de beurre obtient-on avec 1 tour double + 1 tour simple ?",
+    "opts": [
+      "6 feuillets",
+      "12 feuillets",
+      "27 feuillets",
+      "144 feuillets"
+    ],
+    "ans": 1,
+    "exp": "Un tour double (pliage en 4) suivi d'un tour simple (pliage en 3) donne 4 × 3 = 12 feuillets de beurre (idéal pour un alvéolage bien développé en viennoiserie)."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quelle est la teneur maximale en sel recommandée par kg de farine pour le pain courant afin de réduire l'apport en sodium ?",
+    "opts": [
+      "5 g/kg",
+      "18 g/kg (environ 1,8 %)",
+      "30 g/kg",
+      "45 g/kg"
+    ],
+    "ans": 1,
+    "exp": "Les recommandations nutritionnelles fixent un plafond autour de 18 g de sel par kg de farine (voire 15-16 g selon les chartes récentes)."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Que désigne la « pousse contrôlée » (ou fermentation bloquée) en boulangerie ?",
+    "opts": [
+      "Une cuisson en deux temps",
+      "L'utilisation d'une chambre froide programmable pour bloquer puis réchauffer les pâtons à l'heure voulue",
+      "Le pesage automatique des pâtons",
+      "L'ajout de glace dans le four"
+    ],
+    "ans": 1,
+    "exp": "La chambre de pousse contrôlée maintient les pâtons au froid (2-4 °C) puis lance l'apprêt automatiquement avant l'arrivée du boulanger."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quel défaut obtient-on si une baguette est enfournée avec un excès d'apprêt (pâte trop poussée) ?",
+    "opts": [
+      "Des grignes très déchirées et un pain très bombé",
+      "Un pain plat, pâle, aux grignes affaissées qui ne s'ouvrent pas",
+      "Une croûte brûlée en 5 minutes",
+      "Une mie trop serrée et crue"
+    ],
+    "ans": 1,
+    "exp": "Une pâte trop poussée a épuisé ses sucres et sa tolérance : elle s'affaisse à la coupe et manque de coloration au four."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quel est l'intérêt d'utiliser de la « pâte fermentée » (morceau de pâte de la veille) dans une fournée ?",
+    "opts": [
+      "Remplacer l'eau de coulage",
+      "Apporter de la force, des arômes fermentaires et améliorer la conservation du pain",
+      "Éviter le pétrissage",
+      "Blanchir la croûte"
+    ],
+    "ans": 1,
+    "exp": "La pâte fermentée (incorporée à 10-20 % du poids de farine) ensemence la pâte en acides organiques et renforce le réseau glutineux."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quelle est la principale cause d'une croûte de pain qui « cloque » (petites bulles en surface) ?",
+    "opts": [
+      "Une fermentation longue au froid (pointage ou apprêt à 4 °C) et/ou une forte humidité en surface",
+      "Un manque d'eau dans la pâte",
+      "Un four trop froid",
+      "Un excès de sel"
     ],
     "ans": 0,
-    "exp": "Minute Techno : On utilise généralement de la T55 (ou un mélange T45/T55) pour obtenir un bon équilibre entre élasticité et extensibilité."
+    "exp": "Les fermentations lentes au froid créent des micro-bulles sous la peau du pâton qui forment de jolies cloques dorées à la cuisson."
   },
   {
-    "cat": "Pâtisserie",
-    "q": "Pourquoi réalise-t-on une détrempe puis un tourage pour la pâte feuilletée ?",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "En viennoiserie, pourquoi utilise-t-on une détrempe et un beurre de tourage à des consistances proches ?",
     "opts": [
-      "Pour incorporer de la levure",
-      "Pour créer une alternance de couches de pâte et de beurre",
-      "Pour cuire la farine",
-      "Pour réduire le taux de sucre"
+      "Pour aller plus vite au pétrin",
+      "Pour que le beurre s'étale régulièrement sans marbrer (casser) ni s'incorporer dans la pâte",
+      "Pour éviter d'utiliser un laminoir",
+      "Pour diminuer le poids des croissants"
     ],
     "ans": 1,
-    "exp": "Minute Techno : À la cuisson, l'eau contenue dans la détrempe et le beurre se transforme en vapeur, ce qui soulève les feuillets imperméabilisés par le beurre."
+    "exp": "Si le beurre est trop dur, il casse en morceaux (marbrage) ; s'il est trop mou, il fond et s'amalgame à la détrempe."
   },
   {
-    "cat": "Pâtisserie",
-    "q": "Pourquoi dessèche-t-on la panade de pâte à choux sur le feu avant d'incorporer les œufs ?",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Qu'appelle-t-on le « frasage » au début du pétrissage ?",
     "opts": [
-      "Pour caraméliser le beurre",
-      "Pour évaporer l'excès d'eau et permettre d'incorporer plus d'œufs",
-      "Pour tuer les levures",
-      "Pour refroidir la pâte"
+      "La cuisson finale",
+      "La première phase lente qui mélange la farine et l'eau pour former une pâte homogène",
+      "Le découpage des croissants",
+      "L'injection de buée"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le desséchage favorise l'empois d'amidon et garantit un bon développement des choux au four grâce à l'eau contenue dans les œufs."
+    "exp": "Le frasage s'effectue en 1re vitesse pendant 3 à 5 minutes pour hydrater la farine sans projeter de poussière."
   },
   {
-    "cat": "Pâtisserie",
-    "q": "Quelle méthode de fabrication donne une pâte friable en limitant le développement du gluten ?",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quelle est la température moyenne de cuisson d'une baguette de Tradition dans un four à sole ?",
     "opts": [
-      "Le sablage (enrober la farine de beurre)",
-      "Le pétrissage intensif",
-      "Le tourage double",
-      "Le blanchiment"
-    ],
-    "ans": 0,
-    "exp": "Minute Techno : En sablage (pâte sablée), le beurre imperméabilise les particules de farine avant l'ajout des liquides, ce qui limite l'élasticité du gluten."
-  },
-  {
-    "cat": "Pâtisserie",
-    "q": "À quelle température maximale doit-on cuire une crème anglaise ?",
-    "opts": [
-      "65 °C",
-      "82 °C à 85 °C",
-      "95 °C",
-      "100 °C (ébullition)"
-    ],
-    "ans": 1,
-    "exp": "Minute Techno : Au-delà de 85 °C, les protéines du jaune d'œuf coagulent brutalement et la crème « tranche » (fait des grains)."
-  },
-  {
-    "cat": "Pâtisserie",
-    "q": "Quelle meringue réalise-t-on en versant un sirop de sucre cuit à 118-121 °C sur des blancs montés ?",
-    "opts": [
-      "Meringue française",
-      "Meringue suisse",
-      "Meringue italienne",
-      "Meringue anglaise"
+      "160 °C",
+      "180 °C",
+      "240 °C à 250 °C",
+      "310 °C"
     ],
     "ans": 2,
-    "exp": "Minute Techno : La meringue italienne est cuite par le sirop bouillant (118-121 °C), ce qui la rend très stable et hygiénique pour les mousses et tartes meringuées."
+    "exp": "Les baguettes cuisent à four vif (240-250 °C) pendant environ 20-22 minutes pour développer une croûte fine et croustillante."
   },
   {
-    "cat": "Pâtisserie",
-    "q": "Quelle est la composition d'une crème diplomate ?",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Que signifie le terme « boulage » après la division de la pâte ?",
     "opts": [
-      "Crème anglaise + beurre",
-      "Crème pâtissière collée à la gélatine + crème fouettée",
-      "Crème d'amande + crème pâtissière",
-      "Mascarpone + meringue suisse"
+      "Mettre la pâte au congélateur",
+      "Donner une forme ronde et lisse au pâton pour créer une tension superficielle régulière",
+      "Ajouter des pépites de chocolat",
+      "Peser la farine"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La crème diplomate associe la richesse de la crème pâtissière (collée à la gélatine) et la légèreté de la crème fouettée."
+    "exp": "Le boulage organise le réseau glutineux et prépare le pâton à la détente avant le façonnage final."
   },
   {
-    "cat": "Pâtisserie",
-    "q": "Quelle est la différence entre une crème mousseline et une crème chiboust ?",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quel est le rôle du « rafraîchi » sur un levain naturel ?",
     "opts": [
-      "Mousseline = pâtissière + beurre ; Chiboust = pâtissière collée + meringue italienne",
-      "Ce sont deux noms pour la même crème",
-      "La mousseline ne contient pas de lait",
-      "La chiboust contient de la poudre d'amande"
+      "Le passer sous l'eau froide",
+      "Le nourrir avec de l'eau et de la farine pour réactiver et multiplier ses micro-organismes",
+      "Y ajouter du sel",
+      "Le cuire au bain-marie"
     ],
-    "ans": 0,
-    "exp": "Minute Techno : La mousseline (Paris-Brest, fraisier) est foisonnée au beurre pommade ; la chiboust (Saint-Honoré) est allégée à la meringue italienne."
+    "ans": 1,
+    "exp": "Les rafraîchis réguliers apportent de nouveaux nutriments aux levures et bactéries lactiques pour maintenir un levain vigoureux."
   },
   {
-    "cat": "Pâtisserie",
-    "q": "Quel est le taux minimal de matière grasse d'une crème liquide pour la monter facilement en chantilly ?",
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Pourquoi ajoute-t-on le beurre en fin de pétrissage (en 2e temps) dans une pâte à brioche ?",
     "opts": [
-      "12 % à 15 %",
+      "Pour qu'il ne fonde pas",
+      "Pour laisser d'abord le réseau glutineux se former librement avant que le gras ne l'enrobe",
+      "Pour économiser de l'électricité",
+      "Pour éviter de saler la pâte"
+    ],
+    "ans": 1,
+    "exp": "Incorporé trop tôt, le beurre imperméabilise la farine et empêche le gluten de prendre du corps."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Quelle est la particularité d'un « pain de campagne » ?",
+    "opts": [
+      "Il est obligatoirement sans gluten",
+      "Il associe généralement farine de blé et une part de seigle (ou farine bise) avec une fermentation soignée",
+      "Il contient 50 % de beurre",
+      "Il cuit à la vapeur uniquement"
+    ],
+    "ans": 1,
+    "exp": "Le pain de campagne se caractérise par sa mie grisâtre/crème, sa croûte épaisse et sa bonne conservation grâce au seigle et/ou au levain."
+  },
+  {
+    "cat": "Boulangerie & Viennoiserie",
+    "q": "Qu'est-ce que la « rétrogradation de l'amidon » dans le pain ?",
+    "opts": [
+      "La levée au four",
+      "La recristallisation progressive de l'amidon qui provoque le rassissement (durcissement de la mie)",
+      "La formation de la croûte dorée",
+      "La digestion du gluten"
+    ],
+    "ans": 1,
+    "exp": "Le rassissement n'est pas qu'une perte d'eau : c'est surtout la rétrogradation de l'amidon (accélérée au réfrigérateur vers +4 °C)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle partie du grain de blé représente environ 82 à 84 % de son poids total ?",
+    "opts": [
+      "Le germe",
+      "Les enveloppes (son)",
+      "L'amande farineuse (albumen)",
+      "L'assise protéique"
+    ],
+    "ans": 2,
+    "exp": "L'amande farineuse contient l'amidon et le gluten nécessaires à la panification."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle est la principale matière minérale analysée pour déterminer le type d'une farine ?",
+    "opts": [
+      "Le sel résiduel",
+      "Les cendres après incinération à 900 °C",
+      "Le calcaire",
+      "Le fer héminique"
+    ],
+    "ans": 1,
+    "exp": "Le taux de cendres mesure le résidu minéral imbrûlé pour classer les farines (T45, T55, etc.)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le taux de cendres légal maximal d'une farine T45 ?",
+    "opts": [
+      "0,45 %",
+      "0,50 %",
+      "0,60 %",
+      "0,75 %"
+    ],
+    "ans": 1,
+    "exp": "La farine T45 a un taux de cendres obligatoirement inférieur à 0,50 %."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle farine est traditionnellement recommandée pour la viennoiserie fine et la pâte levée feuilletée ?",
+    "opts": [
+      "T150 intégrale",
+      "T55 ordinaire",
+      "T45 de force (gruau)",
+      "Farine de seigle T85"
+    ],
+    "ans": 2,
+    "exp": "La farine de gruau (T45 riche en protéines) donne l'élasticité et le support nécessaires au beurre."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelles sont les deux protéines insolubles responsables de la formation du réseau glutineux ?",
+    "opts": [
+      "Albumine et globuline",
+      "Gliadines et gluténines",
+      "Caséine et ovalbumine",
+      "Lécithine et zéine"
+    ],
+    "ans": 1,
+    "exp": "Les gliadines confèrent l'extensibilité et les gluténines apportent la ténacité et l'élasticité."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Que mesure le paramètre 'P/L' sur un alvéogramme de Chopin ?",
+    "opts": [
+      "Le taux d'humidité",
+      "Le rapport ténacité (résistance) sur extensibilité",
+      "Le pouvoir sucrant résiduel",
+      "La vitesse de dégradation enzymatique"
+    ],
+    "ans": 1,
+    "exp": "P mesure la ténacité (hauteur de la courbe) et L l'extensibilité (longueur du tracé de la bulle)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est l'effet d'un P/L trop élevé (> 1,2) en pâte à croissant ?",
+    "opts": [
+      "La pâte colle au laminoir",
+      "La pâte est trop raide, se rétracte et s'étale difficilement",
+      "La fermentation explose",
+      "La croûte ne colore pas"
+    ],
+    "ans": 1,
+    "exp": "Une farine trop tenace est difficile à allonger et rétracte les abaisses."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Qu'est-ce que la farine de 'gruau' ?",
+    "opts": [
+      "Une farine issue exclusivement de maïs",
+      "Une farine de blé tendre issue des premières semoules, très riche en protéines de haute qualité",
+      "Une farine torréfiée au four",
+      "Une farine additionnée de fécule de pomme de terre"
+    ],
+    "ans": 1,
+    "exp": "Le gruau provient de blés de force riches en gluten élastique (> 12-13 % de protéines)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le pourcentage moyen d'eau réglementaire maximal dans une farine marchande ?",
+    "opts": [
+      "10 %",
+      "15,5 %",
       "20 %",
-      "30 % à 35 %",
-      "50 %"
-    ],
-    "ans": 2,
-    "exp": "Minute Techno : Il faut au moins 30 % (idéalement 35 %) de MG et une crème bien froide (+4 °C) pour que les globules gras emprisonnent les bulles d'air."
-  },
-  {
-    "cat": "Pâtisserie",
-    "q": "Comment utilise-t-on la gélatine en feuilles ou en poudre ?",
-    "opts": [
-      "Directement dans un liquide froid",
-      "Réhydratée à l'eau froide puis fondue dans une masse chaude hors du feu",
-      "Bouillie pendant 5 minutes",
-      "Mélangée à sec avec la farine"
+      "25 %"
     ],
     "ans": 1,
-    "exp": "Minute Techno : On hydrate la gélatine dans 5 à 6 fois son poids d'eau froide, puis on la fond hors du feu (une ébullition prolongée détruit son pouvoir gélifiant)."
+    "exp": "Au-delà de 15,5 % d'humidité, la farine risque l'échauffement, le mottage et le rancissement."
   },
   {
-    "cat": "Pâtisserie",
+    "cat": "Farines & Matières premières",
+    "q": "Quelle enzyme de la farine dégrade l'amidon en maltose sous l'action de l'eau ?",
+    "opts": [
+      "La protéase",
+      "L'amylase (alpha et bêta)",
+      "La lipase",
+      "La lactase"
+    ],
+    "ans": 1,
+    "exp": "Les amylases découpent l'amidon endommagé en sucres simples directement assimilables par la levure."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel test de laboratoire mesure l'activité des alpha-amylases et la dégradation de l'amidon ?",
+    "opts": [
+      "L'indice de chute de Hagberg",
+      "Le dosage de gluten sec",
+      "Le test de Kjeldahl",
+      "Le réfractomètre"
+    ],
+    "ans": 0,
+    "exp": "Le temps de chute (en secondes) d'un agitateur dans un gel d'amidon chaud mesure l'activité amylasique."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle céréale panifiable produit des pains denses car son réseau est constitué de pentosanes gluants plutôt que de gluten solide ?",
+    "opts": [
+      "L'épeautre",
+      "Le kamut",
+      "Le seigle",
+      "Le blé dur"
+    ],
+    "ans": 2,
+    "exp": "Le seigle est riche en mucilages (pentosanes) qui retiennent l'eau sans créer de réseau élastique."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle est la particularité nutritionnelle et technique du blé dur par rapport au blé tendre ?",
+    "opts": [
+      "Il ne contient aucun gluten",
+      "Son albumen est vitreux et jaune, principalement destiné aux semoules et pâtes alimentaires",
+      "Il est utilisé pur pour les macarons",
+      "Il lève trois fois plus vite"
+    ],
+    "ans": 1,
+    "exp": "Le blé dur possède un grain très dur et vitreux, broyé en semoule plutôt qu'en farine fine."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le composant majoritaire d'une farine de blé (environ 68 à 72 %) ?",
+    "opts": [
+      "Le gluten",
+      "L'amidon",
+      "L'eau",
+      "Les matières grasses"
+    ],
+    "ans": 1,
+    "exp": "L'amidon est le glucide complexe principal de la farine."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Sous quelle forme se présente l'amidon à l'état natif dans la farine ?",
+    "opts": [
+      "En cristaux solubles dans l'eau froide",
+      "En grains insolubles microscopiques (amylose et amylopectine)",
+      "En émulsion visqueuse",
+      "En fibres de cellulose"
+    ],
+    "ans": 1,
+    "exp": "L'amidon forme des grains semi-cristallins constitués de deux chaînes polymères : amylose et amylopectine."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Que provoque un excès d'alpha-amylases dans une pâte (indice Hagberg < 180 s) ?",
+    "opts": [
+      "Une mie très ferme et sèche",
+      "Une mie collante, pâteuse et difficile à trancher",
+      "Une absence de coloration à la cuisson",
+      "Un dégonflement total au pétrissage"
+    ],
+    "ans": 1,
+    "exp": "Une liquéfaction excessive de l'amidon rend la mie poisseuse et sans tenue."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Pourquoi laisse-t-on la farine reposer (plancher) en meunerie avant usage ?",
+    "opts": [
+      "Pour que les insectes s'en échappent",
+      "Pour permettre à l'oxygène de l'air de maturer et renforcer le gluten",
+      "Pour évaporer tout le gluten",
+      "Pour la faire monter en température"
+    ],
+    "ans": 1,
+    "exp": "L'oxydation naturelle au repos (15 à 20 jours) stabilise et raffermit les liaisons disulfures du gluten."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle farine utilise-t-on obligatoirement pour un pain complet au sens légal en France ?",
+    "opts": [
+      "T65",
+      "T80",
+      "T110",
+      "T150"
+    ],
+    "ans": 3,
+    "exp": "La T150 est une farine dite intégrale ou complète, broyant la quasi-totalité de l'amande et des sons."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Qu'est-ce que le 'taux d'extraction' d'une farine en meunerie ?",
+    "opts": [
+      "La quantité d'eau extraite au séchage",
+      "La quantité de farine obtenue à partir de 100 kg de blé propre",
+      "La vitesse de rotation des meules",
+      "Le grammage de gluten pur"
+    ],
+    "ans": 1,
+    "exp": "Un taux de 75 % signifie que 100 kg de blé donnent 75 kg de farine et 25 kg d'issues (sons)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Pourquoi ajoute-t-on parfois de la farine de fève ou de soja en panification ?",
+    "opts": [
+      "Pour apporter un arôme chocolat",
+      "Pour blanchir la mie par oxydation des caroténoïdes via la lipoxygénase",
+      "Pour remplacer le sucre",
+      "Pour empêcher le développement du gluten"
+    ],
+    "ans": 1,
+    "exp": "Leurs enzymes oxydent les pigments jaunes du blé pour donner une mie plus blanche."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le rôle de la farine de malt ajoutée à hauteur de 0,3 à 0,5 % ?",
+    "opts": [
+      "Colorer en noir",
+      "Apporter des amylases pour stimuler la fermentation et la coloration de la croûte",
+      "Tuer les bactéries",
+      "Stopper la fermentation"
+    ],
+    "ans": 1,
+    "exp": "Le malt d'orge apporte des enzymes actives qui transforment l'amidon en sucres fermentescibles."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle céréale ancienne est une variété vêtue de blé rustique réputée pour sa digestibilité ?",
+    "opts": [
+      "Le maïs",
+      "Le grand épeautre",
+      "Le sarrasin",
+      "Le millet"
+    ],
+    "ans": 1,
+    "exp": "L'épeautre (Triticum spelta) est un ancêtre du blé tendre dont le grain reste enfermé dans sa balle."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Dans le son de blé, quelle substance peut fixer les minéraux et limiter leur absorption intestinale ?",
+    "opts": [
+      "L'acide phytique",
+      "L'acide acétique",
+      "Le gluten pur",
+      "L'amidon cru"
+    ],
+    "ans": 0,
+    "exp": "L'acide phytique contenu dans les sons piège les minéraux, d'où l'intérêt de fermentations longues au levain pour le détruire."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Qu'appelle-t-on les 'blés de force' ?",
+    "opts": [
+      "Des blés très résistants au vent",
+      "Des blés riches en protéines élastiques capables d'améliorer des farines standard",
+      "Des blés riches en graisses",
+      "Des blés sans amidon"
+    ],
+    "ans": 1,
+    "exp": "Ces blés (notamment nord-américains ou sélectionnés) servent à corriger les farines trop extensibles ou faibles."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle farine sans gluten est issue d'une polygonacée (plante à fleurs) et non d'une graminée ?",
+    "opts": [
+      "L'avoine",
+      "Le sarrasin (blé noir)",
+      "L'orge",
+      "Le seigle"
+    ],
+    "ans": 1,
+    "exp": "Le sarrasin n'est pas une graminée mais une polygonacée exempte de gluten."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le taux de cendres moyen d'une farine T55 ?",
+    "opts": [
+      "Moins de 0,40 %",
+      "Entre 0,50 % et 0,60 %",
+      "Entre 0,75 % et 0,90 %",
+      "Plus de 1,10 %"
+    ],
+    "ans": 1,
+    "exp": "La T55 contient entre 0,50 % et 0,60 % de matières minérales résiduelles après incinération."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Que signifie un 'W' élevé sur l'alvéographe de Chopin ?",
+    "opts": [
+      "Une farine faible",
+      "Une farine de force avec beaucoup de ténacité et d'extensibilité",
+      "Une farine sans gluten",
+      "Une farine complète"
+    ],
+    "ans": 1,
+    "exp": "Le W mesure le travail de déformation et la force boulangère de la farine."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le poids moyen d'un œuf de calibre moyen (M) sans coquille ?",
+    "opts": [
+      "35 g",
+      "50 g (dont ≈ 20g jaune et 30g blanc)",
+      "65 g",
+      "75 g"
+    ],
+    "ans": 1,
+    "exp": "En laboratoire, on compte forfaitairement 50 g par œuf entier (20 g jaune, 30 g blanc)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle molécule du jaune d'œuf possède un fort pouvoir émulsifiant ?",
+    "opts": [
+      "L'ovalbumine",
+      "La lécithine",
+      "Le collagène",
+      "La caséine"
+    ],
+    "ans": 1,
+    "exp": "La lécithine est un phospholipide qui lie naturellement l'eau et les corps gras."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Qu'appelle-t-on le 'point de fusion' d'un beurre de tourage ?",
+    "opts": [
+      "La température où il commence à congeler",
+      "La température où la graisse devient liquide (≈ 34-38 °C)",
+      "Son taux d'acidité",
+      "Son indice de rancissement"
+    ],
+    "ans": 1,
+    "exp": "Un beurre sec de tourage possède un point de fusion plus haut (34-38 °C), évitant qu'il ne fonde au laminage."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle est la composition de la levure chimique (poudre à lever) ?",
+    "opts": [
+      "Bactéries vivantes déshydratées",
+      "Un agent basique (bicarbonate) + un agent acide + un agent neutralisant (amidon)",
+      "Du sel marin et du sucre",
+      "De la levure de bière torréfiée"
+    ],
+    "ans": 1,
+    "exp": "La réaction entre le bicarbonate et l'acide, déclenchée par l'humidité et la chaleur, libère du gaz carbonique."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Pourquoi utilise-t-on du beurre doux plutôt que du beurre demi-sel en pâtisserie standard ?",
+    "opts": [
+      "Le beurre doux fond plus vite",
+      "Pour maîtriser avec exactitude le grammage de sel de la recette",
+      "Le beurre salé ne s'émulsionne pas",
+      "Le beurre salé empêche la levure de cuire"
+    ],
+    "ans": 1,
+    "exp": "La teneur en sel des beurres salés varie (2 à 3 %), ce qui fausserait les dosages d'équilibre."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel type de farine utilise-t-on traditionnellement pour le pain de seigle (pur seigle) ?",
+    "opts": [
+      "T45",
+      "T55",
+      "T130 ou T170",
+      "T80"
+    ],
+    "ans": 2,
+    "exp": "Le seigle est une céréale rustique utilisée en mouture complète ou très bise (T130 / T170)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle épice provient des stigmates séchés d'une fleur de crocus ?",
+    "opts": [
+      "La vanille",
+      "Le safran",
+      "La cannelle",
+      "La fève tonka"
+    ],
+    "ans": 1,
+    "exp": "Le safran est récolté à partir des trois stigmates de la fleur de Crocus sativus."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Dans quelle région française produit-on le beurre d'Isigny AOP ?",
+    "opts": [
+      "En Bretagne",
+      "En Normandie",
+      "En Charentes-Poitou",
+      "En Savoie"
+    ],
+    "ans": 1,
+    "exp": "Le beurre d'Isigny provient d'une zone géographique définie du Calvados et de la Manche (Normandie)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "De quel fruitier provient la fève tonka ?",
+    "opts": [
+      "Du vanillier",
+      "Du teck brésilien (Dipteryx odorata)",
+      "Du cacaoyer",
+      "De l'amandier sauvage"
+    ],
+    "ans": 1,
+    "exp": "La fève tonka est la graine du fruit de Dipteryx odorata, originaire d'Amérique du Sud."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle céréale panifiable ne contient naturellement aucune gliadine ni gluténine (sans gluten) ?",
+    "opts": [
+      "L'épeautre",
+      "Le maïs (ou le riz, le sarrasin)",
+      "Le kamut",
+      "Le seigle"
+    ],
+    "ans": 1,
+    "exp": "Le maïs, le riz et le sarrasin ne possèdent pas les protéines formant le gluten panifiable."
+  },
+  {
+    "cat": "Farines & Matières premières",
     "q": "Quel est le taux minimal de matière grasse d'un beurre de tourage ?",
     "opts": [
       "60 %",
@@ -622,10 +1606,670 @@ const QUESTIONS = [
       "99 %"
     ],
     "ans": 2,
-    "exp": "Minute Techno : Un beurre légal contient au moins 82 % de MG. Le beurre de tourage (beurre sec) affiche souvent 84 % de MG pour une meilleure plasticité."
+    "exp": "Un beurre légal contient au moins 82 % de MG. Le beurre de tourage (beurre sec) affiche souvent 84 % de MG pour une meilleure plasticité."
   },
   {
-    "cat": "Pâtisserie",
+    "cat": "Farines & Matières premières",
+    "q": "Quelle est la différence entre le lait pasteurisé et le lait UHT ?",
+    "opts": [
+      "Le lait UHT est chauffé à 140-150 °C quelques secondes (longue conservation ambiante) ; le pasteurisé à 72 °C (frais au frigo)",
+      "Le lait pasteurisé ne contient pas de lactose",
+      "Le lait UHT est cru",
+      "Il n'y a aucune différence"
+    ],
+    "ans": 0,
+    "exp": "Le traitement UHT (Ultra Haute Température) détruit tous les germes et spores, permettant un stockage à température ambiante avant ouverture."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le taux minimal de matière grasse du « beurre concentré » (ou beurre clarifié / anhydre) ?",
+    "opts": [
+      "82 %",
+      "84 %",
+      "99,8 %",
+      "50 %"
+    ],
+    "ans": 2,
+    "exp": "Le beurre concentré (MGLA) a été débarrassé de son eau et de sa caséine : il contient au moins 99,8 % de matière grasse butyrique."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle est la teneur en eau approximative d'un blanc d'œuf frais ?",
+    "opts": [
+      "25 %",
+      "50 %",
+      "88 %",
+      "99 %"
+    ],
+    "ans": 2,
+    "exp": "Le blanc d'œuf est composé d'environ 88 % d'eau et 10-11 % de protéines (dont l'ovalbumine), sans aucune matière grasse."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "À quelle température coagulent les protéines du blanc d'œuf pur ?",
+    "opts": [
+      "Vers 40 °C",
+      "Vers 62 °C à 65 °C",
+      "Vers 85 °C",
+      "À 100 °C"
+    ],
+    "ans": 1,
+    "exp": "Le blanc commence à coaguler dès 62 °C, tandis que le jaune coagule un peu plus haut, vers 68-70 °C (et vers 82-85 °C lorsqu'il est dilué avec du lait et du sucre)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Qu'est-ce que la « poudre à crème » (ou poudre à flan) utilisée en pâtisserie ?",
+    "opts": [
+      "Du lait en poudre sucré",
+      "De l'amidon de maïs aromatisé (vanille) et coloré (bêta-carotène)",
+      "De la gélatine en poudre",
+      "De la farine T45 grillée"
+    ],
+    "ans": 1,
+    "exp": "La poudre à crème remplace la farine dans la crème pâtissière pour obtenir une texture plus légère, lisse et sans goût de farine."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel sucre naturel se trouve dans le lait ?",
+    "opts": [
+      "Le maltose",
+      "Le lactose",
+      "Le fructose",
+      "Le saccharose"
+    ],
+    "ans": 1,
+    "exp": "Le lactose est le glucide du lait. Il n'est pas fermentescible par la levure boulangère, mais participe à la réaction de Maillard (coloration)."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle est la principale différence entre la fécule de pomme de terre et la farine de blé pour lier une crème ?",
+    "opts": [
+      "La fécule ne contient pas de gluten et donne un gel plus léger et translucide",
+      "La fécule contient deux fois plus de gluten",
+      "La fécule ne gélifie pas à la chaleur",
+      "La fécule colore la crème en brun"
+    ],
+    "ans": 0,
+    "exp": "La fécule (amidon pur) a un pouvoir épaississant supérieur à la farine et évite l'élasticité liée au gluten."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Que signifie la mention « AOP » sur un beurre (ex. Charentes-Poitou, Isigny, Bresse) ?",
+    "opts": [
+      "Allégé en Origine Protéique",
+      "Appellation d'Origine Protégée (garantit un terroir et un savoir-faire stricts)",
+      "Alimentation Organique Pasteurisée",
+      "Association des Ouvriers Pâtissiers"
+    ],
+    "ans": 1,
+    "exp": "L'AOP garantit que toutes les étapes de production (lait, maturation, barattage) respectent un cahier des charges dans une zone géographique précise."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quel est le pouvoir sucrant (PS) de référence attribué au saccharose (sucre blanc classique) ?",
+    "opts": [
+      "10",
+      "50",
+      "100",
+      "200"
+    ],
+    "ans": 2,
+    "exp": "Le saccharose sert d'étalon avec un pouvoir sucrant de 100. Par comparaison, le dextrose est autour de 70-75 et le fructose autour de 120-170."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Quelle est la différence entre la vanille Bourbon (Madagascar) et la vanille de Tahiti ?",
+    "opts": [
+      "Elles appartiennent à deux espèces botaniques différentes (Vanilla planifolia vs Vanilla tahitensis) aux profils aromatiques distincts",
+      "La vanille de Tahiti est synthétique",
+      "La vanille Bourbon est blanche",
+      "Il n'y a aucune différence"
+    ],
+    "ans": 0,
+    "exp": "La vanille Bourbon (planifolia) est riche en vanilline (notes chaudes, cacaotées) ; celle de Tahiti (tahitensis) a des notes florales et anisées."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Pourquoi conserve-t-on les fruits secs (amandes, noisettes, pistaches) au frais et à l'abri de la lumière ?",
+    "opts": [
+      "Pour les faire germer",
+      "Pour éviter le rancissement de leurs lipides insaturés (oxydation)",
+      "Pour augmenter leur taux de sucre",
+      "Pour qu'ils restent humides"
+    ],
+    "ans": 1,
+    "exp": "Très riches en matières grasses (50 à 65 %), les fruits à coque rancissent vite à la chaleur et à la lumière."
+  },
+  {
+    "cat": "Farines & Matières premières",
+    "q": "Qu'est-ce que le « sucre glace amylacé » ?",
+    "opts": [
+      "Du sucre glace mélangé à environ 3 % d'amidon (anti-agglomérant)",
+      "Du sucre glace sans calories",
+      "Du sucre glace aromatisé à l'amande",
+      "Du sucre glace liquide"
+    ],
+    "ans": 0,
+    "exp": "L'ajout d'amidon empêche le sucre glace de faire des blocs (mottage) en absorbant l'humidité ambiante."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "À quelle température l'amidon de blé gélifie-t-il en présence d'eau (empois) ?",
+    "opts": [
+      "Entre 30 et 40 °C",
+      "Entre 60 et 70 °C",
+      "À 100 °C exactement",
+      "Au-delà de 120 °C"
+    ],
+    "ans": 1,
+    "exp": "L'empois d'amidon commence autour de 58-65 °C, stabilisant la structure de la mie ou de la crème."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quel ingrédient est indispensable dans la crème chiboust en plus de la crème pâtissière ?",
+    "opts": [
+      "De la meringue italienne",
+      "De la crème fouettée",
+      "De la meringue française",
+      "De la pâte d'amande"
+    ],
+    "ans": 0,
+    "exp": "La chiboust est un mélange de crème pâtissière collée à chaud et de meringue italienne."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "La crème mousseline est une émulsion composée de :",
+    "opts": [
+      "Crème pâtissière + crème chantilly",
+      "Crème pâtissière + beurre foisonné",
+      "Crème d'amande + crème pâtissière",
+      "Crème anglaise + beurre"
+    ],
+    "ans": 1,
+    "exp": "Pâtissière + beurre = mousseline. (Pâtissière + amande = frangipane / Pâtissière + chantilly = diplomate)."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "De quoi est composée la gélatine animale usuelle ?",
+    "opts": [
+      "D'amidon modifié",
+      "De collagène de porc ou bœuf hydrolysé",
+      "D'algues rouges",
+      "De pectine d'agrumes"
+    ],
+    "ans": 1,
+    "exp": "La gélatine est une protéine pure extraite des peaux et os riches en collagène."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'exprime le degré 'Bloom' de la gélatine ?",
+    "opts": [
+      "Son pouvoir sucrant",
+      "La force de son gel et sa résistance mécanique",
+      "Son temps de dissolution",
+      "Sa pureté en eau"
+    ],
+    "ans": 1,
+    "exp": "Plus le chiffre de Bloom est élevé (ex. 200 Bloom Or), plus le gel formé est ferme."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quel ratio d'eau froide utilise-t-on classiquement pour réhydrater la gélatine poudre ?",
+    "opts": [
+      "1 part de gélatine pour 1 part d'eau",
+      "1 part de gélatine pour 5 parts d'eau",
+      "1 part de gélatine pour 10 parts d'eau",
+      "1 part de gélatine pour 20 parts d'eau"
+    ],
+    "ans": 1,
+    "exp": "Le standard de laboratoire est de 5 parts d'eau pour 1 part de gélatine poudre (soit 6 parts de masse)."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la particularité thermique de l'agar-agar par rapport à la gélatine ?",
+    "opts": [
+      "Il gélifie à 0 °C",
+      "Il doit bouillir pour s'activer et fond à plus de 85 °C",
+      "Il ne supporte pas la chaleur",
+      "Il fond à température corporelle"
+    ],
+    "ans": 1,
+    "exp": "L'agar-agar s'active par ébullition (90-100 °C) et donne un gel cassant thermoréversible vers 85 °C."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce que le 'crémage' dans la réalisation d'une pâte sablée ?",
+    "opts": [
+      "Ajouter de la crème liquide à la pâte",
+      "Mélanger le beurre pommade et le sucre jusqu'à texture crémeuse",
+      "Monter des blancs en neige ferme",
+      "Fouetter les jaunes sur un bain-marie"
+    ],
+    "ans": 1,
+    "exp": "Le crémage consiste à travailler le beurre mou avec le sucre avant d'ajouter les liquides et la farine."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi évite-t-on de 'corser' une pâte à tarte lors du frasage ?",
+    "opts": [
+      "Pour que le sucre fonde",
+      "Pour éviter de donner trop d'élasticité qui ferait rétrécir la pâte à la cuisson",
+      "Pour la rendre imperméable",
+      "Pour accélérer la cuisson"
+    ],
+    "ans": 1,
+    "exp": "Trop pétrir développe le réseau de gluten (le corps), provoquant rétraction et déformation à la cuisson."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pour réaliser une pâte à choux, quel ingrédient incorpore-t-on hors du feu après le dessèchement de la panade ?",
+    "opts": [
+      "La farine",
+      "Les œufs un à un",
+      "Le beurre pommade",
+      "Le lait bouillant"
+    ],
+    "ans": 1,
+    "exp": "Les œufs sont ajoutés petit à petit hors du feu sur la panade tiédie pour ajuster l'hydratation."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Comment vérifier qu'une pâte à choux a la consistance idéale au dressage ?",
+    "opts": [
+      "Elle est liquide comme une pâte à crêpe",
+      "Elle forme une 'crête de coq' ferme sous la spatule",
+      "Elle forme un ruban qui coule immédiatement",
+      "Elle est complètement solide"
+    ],
+    "ans": 1,
+    "exp": "La pâte doit former une pointe souple ou 'crête de coq' sous la spatule sans s'effondrer."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la différence fondamentale entre une crème brûlée et une crème caramel ?",
+    "opts": [
+      "La crème brûlée cuit à ébullition vive",
+      "La crème brûlée est à base de crème liquide et jaunes d'œufs, cuite doucement au bain-marie",
+      "La crème brûlée ne contient pas de sucre",
+      "La crème caramel utilise uniquement du lait écrémé"
+    ],
+    "ans": 1,
+    "exp": "La crème brûlée utilise une majorité de crème et une cuisson douce, caramélisée au chalumeau au service."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "La meringue suisse se prépare en chauffant les blancs et le sucre au bain-marie à :",
+    "opts": [
+      "30 °C",
+      "Entre 50 et 55 °C",
+      "85 °C",
+      "100 °C"
+    ],
+    "ans": 1,
+    "exp": "On chauffe à 50-55 °C pour dissoudre le sucre avant de fouetter jusqu'à complet refroidissement."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce que 'chablonner' un fond de tarte ou un biscuit ?",
+    "opts": [
+      "Y étaler une fine couche de chocolat fondu ou couverture",
+      "Le piquer avec une fourchette",
+      "L'imbiber de sirop chaud",
+      "Le dorer à l'œuf"
+    ],
+    "ans": 0,
+    "exp": "Chablonner imperméabilise le fond de pâte contre l'humidité des garnitures fraîches."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Dans une dacquoise, quelle est la base de l'appareil ?",
+    "opts": [
+      "Pâte sablée cuite et émiettée",
+      "Blancs montés en neige avec sucre, mélangés à de la poudre d'amande/noisette et sucre glace",
+      "Crème d'amande cuite au bain-marie",
+      "Pâte à choux très desséchée"
+    ],
+    "ans": 1,
+    "exp": "La dacquoise est un biscuit sans jaune d'œuf à base de meringue et de fruits secs broyés."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi pique-t-on le fond d'une pâte feuilletée avant de cuire un mille-feuille ?",
+    "opts": [
+      "Pour faire pénétrer la chaleur au centre",
+      "Pour limiter un développement anarchique et obtenir une cuisson régulière",
+      "Pour évacuer le beurre",
+      "Pour l'empêcher de dorer"
+    ],
+    "ans": 1,
+    "exp": "Piquer le feuilletage laisse la vapeur s'échapper uniformément pour garder une épaisseur homogène."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "La crème frangipane est traditionnellement composée de :",
+    "opts": [
+      "100 % de crème d'amande",
+      "2/3 de crème d'amande + 1/3 de crème pâtissière",
+      "1/2 crème au beurre + 1/2 crème pâtissière",
+      "Crème chantilly + extrait d'amande amère"
+    ],
+    "ans": 1,
+    "exp": "La recette conventionnelle assemble 2/3 de crème d'amande et 1/3 de crème pâtissière."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la température de cuisson idéale pour une meringue française séchée ?",
+    "opts": [
+      "85 - 100 °C au four ventilé",
+      "150 °C",
+      "180 °C",
+      "210 °C"
+    ],
+    "ans": 0,
+    "exp": "La meringue française doit sécher sans colorer, d'où une cuisson lente entre 85 °C et 100 °C."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pour monter des blancs d'œufs de façon optimale, pourquoi ajoute-t-on le sucre en fin de battage ?",
+    "opts": [
+      "Pour ne pas casser le fouet",
+      "Pour 'serrer' les blancs sans alourdir la mousse au début",
+      "Pour faire fondre le sucre dans le jaune",
+      "Pour chauffer la cuve"
+    ],
+    "ans": 1,
+    "exp": "Mettre tout le sucre au début alourdit les blancs ; on l'incorpore progressivement une fois la masse bien aérée."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce que le 'nappage neutre' (ou gelée claire) ?",
+    "opts": [
+      "De la gélatine pure fondue dans du lait",
+      "Une préparation gélifiée sucrée à base de pectine pour faire briller et protéger les fruits de l'oxydation",
+      "De l'eau sucrée bouillie",
+      "Du blanc d'œuf cru"
+    ],
+    "ans": 1,
+    "exp": "Le nappage protège les fruits de l'air, évite leur dessèchement et apporte un brillant miroir."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quel est le rôle principal de la matière grasse dans les biscuits secs (sablés, cookies) ?",
+    "opts": [
+      "Faire gonfler la pâte",
+      "Enrober les grains d'amidon et le gluten pour apporter de la friabilité (rôle de raccourcissement)",
+      "Augmenter l'élasticité",
+      "Empêcher la coloration"
+    ],
+    "ans": 1,
+    "exp": "Les graisses isolent les protéines du gluten, empêchant la pâte de devenir élastique ou caoutchouteuse."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Que signifie 'fraiser' (ou fraser) une pâte ?",
+    "opts": [
+      "L'écraser avec la paume de la main sur le marbre pour parfaire le mélange sans donner de corps",
+      "Y incorporer des fraises",
+      "La découper à l'emporte-pièce",
+      "La cuire à blanc"
+    ],
+    "ans": 0,
+    "exp": "Le fraisage amalgame les éléments de façon homogène sans cisailler ni activer le gluten."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi fait-on 'croûter' les coques de macarons avant cuisson ?",
+    "opts": [
+      "Pour qu'ils deviennent mous",
+      "Pour former une fine pellicule sèche qui obligera la vapeur à s'échapper par le bas, créant la collerette",
+      "Pour éviter qu'ils cuisent trop vite",
+      "Pour fixer le colorant"
+    ],
+    "ans": 1,
+    "exp": "Le séchage superficiel force la levée par le bas lors de l'enfournement, développant la collerette."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce que 'blanchir' des jaunes d'œufs avec du sucre ?",
+    "opts": [
+      "Les cuire dans du lait bouillant",
+      "Les fouetter vigoureusement jusqu'à ce que le mélange devienne crémeux et plus clair",
+      "Y ajouter du colorant blanc",
+      "Séparer le blanc du jaune"
+    ],
+    "ans": 1,
+    "exp": "L'émulsion d'air et la dissolution du sucre éclaircissent naturellement la préparation."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi ne doit-on jamais laisser du sucre reposer sur des jaunes d'œufs sans remuer ?",
+    "opts": [
+      "Le sucre s'évapore",
+      "Le sucre 'brûle' les jaunes en absorbant leur eau, formant des grains durs insolubles",
+      "Le jaune devient acide",
+      "Le mélange fermente"
+    ],
+    "ans": 1,
+    "exp": "Le sucre est hygroscopique ; au contact direct, il dessèche localement les protéines du jaune."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'appelle-t-on 'cuire à blanc' ?",
+    "opts": [
+      "Cuire une pâte sans dorage",
+      "Cuire un fond de tarte sans garniture liquide, souvent lesté de billes",
+      "Cuire une meringue sans coloration",
+      "Cuire au bain-marie froid"
+    ],
+    "ans": 1,
+    "exp": "La cuisson à blanc permet de rendre le fond croustillant avant de recevoir une garniture qui ne recuit pas."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quel biscuit classique utilise la technique de monter les blancs avec les jaunes séparément ?",
+    "opts": [
+      "Le sablé breton",
+      "Le biscuit à la cuillère",
+      "La pâte brisée",
+      "Le crumble"
+    ],
+    "ans": 1,
+    "exp": "Le biscuit cuillère monte les blancs fermes et incorpore les jaunes battus délicatement avant la farine."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Dans la génoise classique au ruban, utilise-t-on de la levure chimique ?",
+    "opts": [
+      "Oui, toujours un sachet plein",
+      "Non, le volume provient uniquement de l'air émulsionné dans les œufs chauffés avec le sucre",
+      "Oui, avec du bicarbonate",
+      "Non, on utilise de la levure boulangère"
+    ],
+    "ans": 1,
+    "exp": "La vraie génoise traditionnelle ne contient pas de levure chimique : sa texture découle de son foisonnement."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "À quelle température chauffe-t-on les œufs et le sucre au bain-marie pour débuter une génoise ?",
+    "opts": [
+      "Entre 45 et 50 °C",
+      "À 80 °C",
+      "À 100 °C",
+      "On ne chauffe jamais"
+    ],
+    "ans": 0,
+    "exp": "Chauffer à 45-50 °C détend les protéines de l'œuf et permet un foisonnement maximal au batteur."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quel ingrédient est caractéristique du véritable bavarois ?",
+    "opts": [
+      "De la pâte à choux cuite",
+      "Une crème anglaise collée à la gélatine et additionnée de crème fouettée",
+      "De la meringue italienne",
+      "Du beurre pommade"
+    ],
+    "ans": 1,
+    "exp": "La base d'un bavarois traditionnel est une crème anglaise gélifiée et allégée de crème fouettée."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce que le 'brunissement enzymatique' des fruits coupés (pommes, poires) ?",
+    "opts": [
+      "Une cuisson au four",
+      "L'oxydation des polyphénols au contact de l'oxygène de l'air par des enzymes (polyphénoloxydases)",
+      "Une réaction au sucre",
+      "Une contamination bactérienne"
+    ],
+    "ans": 1,
+    "exp": "Le jus de citron (acide ascorbique) ou le trempage dans un sirop prévient cette oxydation."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle pâte utilise-t-on traditionnellement pour confectionner un Paris-Brest ?",
+    "opts": [
+      "La pâte feuilletée",
+      "La pâte à choux",
+      "La pâte sucrée",
+      "La pâte à brioche"
+    ],
+    "ans": 1,
+    "exp": "La couronne du Paris-Brest est dressée en pâte à choux parsemée d'amandes effilées."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle crème garnit traditionnellement le Paris-Brest ?",
+    "opts": [
+      "Une ganache chocolat noir",
+      "Une crème mousseline au praliné",
+      "Une crème chantilly pure",
+      "Une crème pâtissière nature"
+    ],
+    "ans": 1,
+    "exp": "Le Paris-Brest classique est garni d'une mousseline parfumée au praliné noisette/amande."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce que 'rocher' un décor d'entremets ?",
+    "opts": [
+      "Le saupoudrer de cacao",
+      "Créer un glaçage gourmand craquant contenant des éclats de fruits secs",
+      "Le brûler au chalumeau",
+      "L'imbiber d'alcool"
+    ],
+    "ans": 1,
+    "exp": "Le glaçage rocher associe chocolat de couverture, huile végétale et noisettes/amandes hachées."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle farine est la plus adaptée pour réaliser une pâte feuilletée classique ?",
+    "opts": [
+      "Farine T45 ou T55",
+      "Farine T110",
+      "Farine de seigle T130",
+      "Farine de sarrasin"
+    ],
+    "ans": 0,
+    "exp": "On utilise généralement de la T55 (ou un mélange T45/T55) pour obtenir un bon équilibre entre élasticité et extensibilité."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi réalise-t-on une détrempe puis un tourage pour la pâte feuilletée ?",
+    "opts": [
+      "Pour incorporer de la levure",
+      "Pour créer une alternance de couches de pâte et de beurre",
+      "Pour cuire la farine",
+      "Pour réduire le taux de sucre"
+    ],
+    "ans": 1,
+    "exp": "À la cuisson, l'eau contenue dans la détrempe et le beurre se transforme en vapeur, ce qui soulève les feuillets imperméabilisés par le beurre."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi dessèche-t-on la panade de pâte à choux sur le feu avant d'incorporer les œufs ?",
+    "opts": [
+      "Pour caraméliser le beurre",
+      "Pour évaporer l'excès d'eau et permettre d'incorporer plus d'œufs",
+      "Pour tuer les levures",
+      "Pour refroidir la pâte"
+    ],
+    "ans": 1,
+    "exp": "Le desséchage favorise l'empois d'amidon et garantit un bon développement des choux au four grâce à l'eau contenue dans les œufs."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle méthode de fabrication donne une pâte friable en limitant le développement du gluten ?",
+    "opts": [
+      "Le sablage (enrober la farine de beurre)",
+      "Le pétrissage intensif",
+      "Le tourage double",
+      "Le blanchiment"
+    ],
+    "ans": 0,
+    "exp": "En sablage (pâte sablée), le beurre imperméabilise les particules de farine avant l'ajout des liquides, ce qui limite l'élasticité du gluten."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "À quelle température maximale doit-on cuire une crème anglaise ?",
+    "opts": [
+      "65 °C",
+      "82 °C à 85 °C",
+      "95 °C",
+      "100 °C (ébullition)"
+    ],
+    "ans": 1,
+    "exp": "Au-delà de 85 °C, les protéines du jaune d'œuf coagulent brutalement et la crème « tranche » (fait des grains)."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle meringue réalise-t-on en versant un sirop de sucre cuit à 118-121 °C sur des blancs montés ?",
+    "opts": [
+      "Meringue française",
+      "Meringue suisse",
+      "Meringue italienne",
+      "Meringue anglaise"
+    ],
+    "ans": 2,
+    "exp": "La meringue italienne est cuite par le sirop bouillant (118-121 °C), ce qui la rend très stable et hygiénique pour les mousses et tartes meringuées."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la composition d'une crème diplomate ?",
+    "opts": [
+      "Crème anglaise + beurre",
+      "Crème pâtissière collée à la gélatine + crème fouettée",
+      "Crème d'amande + crème pâtissière",
+      "Mascarpone + meringue suisse"
+    ],
+    "ans": 1,
+    "exp": "La crème diplomate associe la richesse de la crème pâtissière (collée à la gélatine) et la légèreté de la crème fouettée."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quel est le taux minimal de matière grasse d'une crème liquide pour la monter facilement en chantilly ?",
+    "opts": [
+      "12 % à 15 %",
+      "20 %",
+      "30 % à 35 %",
+      "50 %"
+    ],
+    "ans": 2,
+    "exp": "Il faut au moins 30 % (idéalement 35 %) de MG et une crème bien froide (+4 °C) pour que les globules gras emprisonnent les bulles d'air."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Comment utilise-t-on la gélatine en feuilles ou en poudre ?",
+    "opts": [
+      "Directement dans un liquide froid",
+      "Réhydratée à l'eau froide puis fondue dans une masse chaude hors du feu",
+      "Bouillie pendant 5 minutes",
+      "Mélangée à sec avec la farine"
+    ],
+    "ans": 1,
+    "exp": "On hydrate la gélatine dans 5 à 6 fois son poids d'eau froide, puis on la fond hors du feu (une ébullition prolongée détruit son pouvoir gélifiant)."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
     "q": "Quel phénomène provoque la coloration dorée et les arômes grillés des pâtisseries au four ?",
     "opts": [
       "La fermentation alcoolique",
@@ -634,7 +2278,235 @@ const QUESTIONS = [
       "La cristallisation"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La réaction de Maillard (sucres + protéines) et la caramélisation des sucres donnent la couleur dorée et les arômes caractéristiques."
+    "exp": "La réaction de Maillard (sucres + protéines) et la caramélisation des sucres donnent la couleur dorée et les arômes caractéristiques."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la particularité d'une « pâte feuilletée inversée » par rapport à une pâte feuilletée classique ?",
+    "opts": [
+      "On enferme la détrempe dans un beurre manié (beurre + farine), ce qui donne un feuilletage plus friable et régulier",
+      "On la cuit à l'envers",
+      "Elle ne contient pas de beurre",
+      "Elle se réalise avec de la levure biologique"
+    ],
+    "ans": 0,
+    "exp": "En feuilletage inversé, le beurre manié est à l'extérieur : le développement est plus régulier, la pâte rétrécit moins et reste très fondante."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Combien de tours simples réalise-t-on généralement pour une pâte feuilletée classique ?",
+    "opts": [
+      "2 tours simples",
+      "5 à 6 tours simples",
+      "12 tours simples",
+      "1 seul tour simple"
+    ],
+    "ans": 1,
+    "exp": "On donne classiquement 5 à 6 tours simples (soit jusqu'à 729 feuillets théoriques au 6e tour). Au-delà, les couches deviennent trop fines et s'écrasent."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la différence entre un biscuit Joconde et un biscuit cuillère ?",
+    "opts": [
+      "Le biscuit Joconde contient de la poudre d'amande, des œufs entiers et du beurre fondu",
+      "Le biscuit Joconde ne contient pas d'œufs",
+      "Le biscuit cuillère contient 50 % de beurre",
+      "Ce sont deux noms pour le même biscuit"
+    ],
+    "ans": 0,
+    "exp": "Le biscuit Joconde (utilisé pour l'Opéra et les tours d'entremets) est souple et résistant grâce à la poudre d'amande et au beurre fondu."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce qu'un « crémeux » en pâtisserie moderne ?",
+    "opts": [
+      "Une crème fouettée sucrée",
+      "Une crème anglaise (ou base œufs/purée) émulsionnée avec du chocolat et/ou du beurre et parfois collée",
+      "Une pâte à choux liquide",
+      "Un sirop de punchage"
+    ],
+    "ans": 1,
+    "exp": "Le crémeux offre une texture fondante, dense et soyeuse, très utilisée en insert d'entremets ou en garniture de tarte."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi faut-il filmer une crème pâtissière « au contact » dès la fin de sa cuisson ?",
+    "opts": [
+      "Pour la garder chaude",
+      "Pour éviter la formation d'une croûte sèche en surface et limiter la condensation",
+      "Pour qu'elle change de couleur",
+      "Pour la faire monter au batteur"
+    ],
+    "ans": 1,
+    "exp": "Le film au contact empêche l'évaporation en surface (peau dure) et protège la crème des contaminations pendant le refroidissement rapide."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la base d'une « pâte à bombe » utilisée dans les mousses au chocolat ou parfaits glacés ?",
+    "opts": [
+      "Des blancs montés au sucre glace",
+      "Des jaunes d'œufs (ou œufs entiers) montés avec un sirop de sucre cuit à 118-121 °C",
+      "De la pâte à choux frite",
+      "De la farine et du beurre fondu"
+    ],
+    "ans": 1,
+    "exp": "La pâte à bombe pasteurise les jaunes grâce au sirop bouillant et apporte une texture très aérienne et stable aux mousses et parfaits."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi ajoute-t-on souvent de la poudre d'amande dans une pâte sucrée ?",
+    "opts": [
+      "Pour développer le gluten",
+      "Pour apporter du goût, de la friabilité et une belle coloration",
+      "Pour remplacer le beurre",
+      "Pour faire lever la pâte"
+    ],
+    "ans": 1,
+    "exp": "La poudre d'amande (sans gluten et riche en lipides) rend la pâte sucrée plus friable et savoureuse."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la température idéale d'utilisation d'un glaçage miroir au chocolat sur un entremets congelé ?",
+    "opts": [
+      "15 °C",
+      "28 °C à 35 °C selon la recette",
+      "60 °C",
+      "85 °C"
+    ],
+    "ans": 1,
+    "exp": "Utilisé vers 30-35 °C sur un entremets bien glacé (-18 °C), le glaçage miroir fige instantanément en couche fine, lisse et brillante."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quel est le rôle du « fonçage » d'un cercle à tarte ?",
+    "opts": [
+      "Cuire la tarte très fort",
+      "Garnir le cercle avec l'abaisse de pâte en marquant bien l'angle droit sans étirer la pâte",
+      "Saupoudrer de sucre glace",
+      "Démouler la tarte"
+    ],
+    "ans": 1,
+    "exp": "Un bon fonçage sans étirer la pâte (suivi d'un repos au froid) évite que les bords ne s'affaissent à la cuisson."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'est-ce qu'une « ganache montée » ?",
+    "opts": [
+      "Une ganache classique refroidie puis foisonnée au batteur grâce à un ajout de crème liquide froide",
+      "Une meringue au cacao",
+      "Une crème au beurre au chocolat",
+      "Un chocolat tempéré"
+    ],
+    "ans": 0,
+    "exp": "La ganache montée cristallise au froid (souvent une nuit à +4 °C) avant d'être fouettée pour obtenir une texture légère et pochable."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi fait-on bouillir la crème pâtissière pendant 1 à 2 minutes après épaississement ?",
+    "opts": [
+      "Pour évaporer tout le lait",
+      "Pour cuire l'amidon, pasteuriser la crème et détruire l'amylase des jaunes qui la liquéfierait",
+      "Pour caraméliser le fond de la casserole",
+      "Pour la faire mousser"
+    ],
+    "ans": 1,
+    "exp": "L'ébullition complète garantit la sécurité sanitaire, la bonne gélatinisation de l'amidon et évite que la crème ne retombe en eau."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la principale différence entre un sablé breton et une pâte sucrée classique ?",
+    "opts": [
+      "Le sablé breton est riche en beurre demi-sel, en jaunes d'œufs et contient de la levure chimique",
+      "Le sablé breton ne contient pas de beurre",
+      "La pâte sucrée contient de la levure boulangère",
+      "Le sablé breton se cuit à la vapeur"
+    ],
+    "ans": 0,
+    "exp": "Le sablé breton cuit généralement dans un cercle beurré car sa richesse en beurre et sa levure chimique le font s'étaler et gonfler."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Qu'appelle-t-on le « macaronage » ?",
+    "opts": [
+      "La cuisson des macarons",
+      "L'action de travailler l'appareil à la maryse pour faire retomber légèrement les blancs jusqu'à obtenir un ruban lisse",
+      "Le dressage à la poche",
+      "Le garnissage à la ganache"
+    ],
+    "ans": 1,
+    "exp": "Un macaronage insuffisant donne des coques pointues et granuleuses ; un macaronage excessif donne une pâte liquide qui s'étale sans collerette."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Pourquoi ne faut-il pas ouvrir la porte du four au début de la cuisson de la pâte à choux ?",
+    "opts": [
+      "Pour ne pas se brûler",
+      "La chute brutale de température et d'humidité fait retomber les choux avant que leur structure ne soit figée",
+      "Pour éviter que le beurre ne noircisse",
+      "Parce que le four s'éteint"
+    ],
+    "ans": 1,
+    "exp": "Tant que les œufs et l'amidon n'ont pas coagulé pour figer la coque, la vapeur qui s'échappe provoque l'affaissement des choux."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Que signifie « puncher » (ou imbiber) un biscuit d'entremets ?",
+    "opts": [
+      "Le découper à l'emporte-pièce",
+      "L'humecter au pinceau avec un sirop (aromatisé ou alcoolisé) pour lui donner du moelleux et du goût",
+      "Le congeler rapidement",
+      "Le saupoudrer de cacao"
+    ],
+    "ans": 1,
+    "exp": "Le punchage évite qu'un biscuit (génoise, Joconde, cuillère) ne paraisse sec à la dégustation."
+  },
+  {
+    "cat": "Pâtisserie & Crèmes",
+    "q": "Quelle est la règle de base pour éviter qu'une crème mousseline ne « tranche » (fasse des grains) au montage ?",
+    "opts": [
+      "Mélanger une pâtissière très chaude avec du beurre congelé",
+      "Avoir la crème pâtissière et le beurre pommade à une température proche (environ 20-25 °C)",
+      "Ajouter de l'eau froide",
+      "Ne pas utiliser de batteur"
+    ],
+    "ans": 1,
+    "exp": "Un écart de température trop important fige le beurre en petits grains au lieu de créer une émulsion lisse."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel défaut visuel apparaît sur un chocolat qui a pris un coup de chaleur ?",
+    "opts": [
+      "Le blanchiment gras (migration du beurre de cacao)",
+      "Le noircissement acide",
+      "La liquéfaction totale",
+      "L'apparition de moisissures vertes"
+    ],
+    "ans": 0,
+    "exp": "Le beurre de cacao fond, remonte à la surface et recristallise sous forme de voile blanc rugueux."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel est l'ennemi numéro 1 du chocolat fondu lors du travail de couverture ?",
+    "opts": [
+      "La spatule en plastique",
+      "L'eau (même une seule goutte provoque la prise en masse)",
+      "L'air ambiant",
+      "Le marbre froid"
+    ],
+    "ans": 1,
+    "exp": "L'eau dissout les cristaux de sucre, formant un sirop dense qui fige instantanément la masse en bloc pâteux."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel pourcentage de matière grasse contient le beurre de cacao pur ?",
+    "opts": [
+      "50 %",
+      "100 % de matière grasse végétale issue de la fève de cacao",
+      "30 %",
+      "80 %"
+    ],
+    "ans": 1,
+    "exp": "Le beurre de cacao est la matière grasse naturelle extraite des fèves de cacao par pression."
   },
   {
     "cat": "Chocolaterie",
@@ -646,7 +2518,7 @@ const QUESTIONS = [
       "60°C → 35°C → 38°C"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Fonte à 50-55 °C, cristallisation à 28-29 °C, puis remontée en température de travail à 31-32 °C pour un chocolat brillant et cassant."
+    "exp": "Fonte à 50-55 °C, cristallisation à 28-29 °C, puis remontée en température de travail à 31-32 °C pour un chocolat brillant et cassant."
   },
   {
     "cat": "Chocolaterie",
@@ -658,7 +2530,7 @@ const QUESTIONS = [
       "36-37 °C"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La courbe du chocolat au lait est plus basse que celle du noir : fonte 45-50 °C → cristallisation 27-28 °C → travail 29-30 °C."
+    "exp": "La courbe du chocolat au lait est plus basse que celle du noir : fonte 45-50 °C → cristallisation 27-28 °C → travail 29-30 °C."
   },
   {
     "cat": "Chocolaterie",
@@ -670,7 +2542,7 @@ const QUESTIONS = [
       "Le chocolat blanc ne se tempère pas"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Riche en beurre de cacao et en poudre de lait, le chocolat blanc craint la chaleur : fonte 40-45 °C, cristallisation 26-27 °C, travail 28-29 °C."
+    "exp": "Riche en beurre de cacao et en poudre de lait, le chocolat blanc craint la chaleur : fonte 40-45 °C, cristallisation 26-27 °C, travail 28-29 °C."
   },
   {
     "cat": "Chocolaterie",
@@ -682,7 +2554,7 @@ const QUESTIONS = [
       "50 %"
     ],
     "ans": 2,
-    "exp": "Minute Techno : Un chocolat de couverture contient au minimum 31 % de beurre de cacao, ce qui assure la fluidité nécessaire pour les enrobages et moulages fins."
+    "exp": "Un chocolat de couverture contient au minimum 31 % de beurre de cacao, ce qui assure la fluidité nécessaire pour les enrobages et moulages fins."
   },
   {
     "cat": "Chocolaterie",
@@ -694,7 +2566,7 @@ const QUESTIONS = [
       "Aérer le chocolat"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le beurre de cacao est polymorphe. Seule la cristallisation en forme stable (bêta / forme V) garantit brillance, cassant net et rétractation au démoulage."
+    "exp": "Le beurre de cacao est polymorphe. Seule la cristallisation en forme stable (bêta / forme V) garantit brillance, cassant net et rétractation au démoulage."
   },
   {
     "cat": "Chocolaterie",
@@ -706,7 +2578,7 @@ const QUESTIONS = [
       "Un manque de lécithine"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le blanchiment sucré vient d'un choc thermique/humidité (sortie de frigo). Le blanchiment gras, lui, vient d'un mauvais tempérage ou d'une conservation trop chaude (> 20 °C)."
+    "exp": "Le blanchiment sucré vient d'un choc thermique/humidité (sortie de frigo). Le blanchiment gras, lui, vient d'un mauvais tempérage ou d'une conservation trop chaude (> 20 °C)."
   },
   {
     "cat": "Chocolaterie",
@@ -718,7 +2590,7 @@ const QUESTIONS = [
       "L'incorporation d'air au batteur"
     ],
     "ans": 1,
-    "exp": "Minute Techno : En versant le liquide chaud en 3 fois et en frictionnant au centre (noyau élastique et brillant), on crée une émulsion stable et lisse."
+    "exp": "En versant le liquide chaud en 3 fois et en frictionnant au centre (noyau élastique et brillant), on crée une émulsion stable et lisse."
   },
   {
     "cat": "Chocolaterie",
@@ -730,7 +2602,307 @@ const QUESTIONS = [
       "-18 °C"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le chocolat se conserve idéalement entre 14 °C et 18 °C, à l'abri de la lumière, des odeurs et de l'humidité (hygrométrie inférieure à 60 %)."
+    "exp": "Le chocolat se conserve idéalement entre 14 °C et 18 °C, à l'abri de la lumière, des odeurs et de l'humidité (hygrométrie inférieure à 60 %)."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelles sont les trois grandes variétés botaniques de cacaoyers ?",
+    "opts": [
+      "Arabica, Robusta, Liberica",
+      "Criollo, Forastero, Trinitario",
+      "Bourbon, Tahiti, Planifolia",
+      "Blond, Ambré, Noir"
+    ],
+    "ans": 1,
+    "exp": "Le Forastero représente la majorité de la production mondiale, le Criollo est très fin et rare, et le Trinitario est un hybride des deux."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel est le rôle du « conchage » lors de la fabrication industrielle du chocolat ?",
+    "opts": [
+      "Récolter les cabosses",
+      "Malaxer longuement le chocolat à chaud pour évaporer l'acidité indésirable, développer les arômes et affiner la texture",
+      "Mouler les tablettes",
+      "Ajouter de l'eau"
+    ],
+    "ans": 1,
+    "exp": "Le conchage (plusieurs heures) arrondit le profil aromatique et enrobe parfaitement chaque particule de cacao et de sucre de beurre de cacao."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel est le rôle de la lécithine (de soja ou de tournesol) ajoutée en très faible quantité (< 0,5 %) dans le chocolat ?",
+    "opts": [
+      "Colorer le chocolat",
+      "Émulsifiant qui améliore la fluidité du chocolat fondu",
+      "Conservateur contre les moisissures",
+      "Édulcorant"
+    ],
+    "ans": 1,
+    "exp": "La lécithine réduit la viscosité du chocolat fondu, facilitant les enrobages fins et les moulages."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle étape juste après la récolte des fèves de cacao est indispensable pour développer les précurseurs d'arômes ?",
+    "opts": [
+      "La congélation",
+      "La fermentation (en caisses ou sous feuilles de bananier pendant 5 à 7 jours)",
+      "Le lavage à l'eau bouillante",
+      "Le salage"
+    ],
+    "ans": 1,
+    "exp": "Sans fermentation, les fèves restent violettes, très astringentes et ne développent aucun arôme chocolaté à la torréfaction."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Qu'est-ce que la technique du « tablage » pour tempérer le chocolat ?",
+    "opts": [
+      "Verser les 2/3 du chocolat fondu sur un marbre froid et le travailler à la spatule jusqu'à pré-cristallisation, puis le réunir au 1/3 chaud",
+      "Laisser le chocolat sur une table toute la nuit",
+      "Passer le chocolat au micro-ondes 5 minutes",
+      "Mélanger le chocolat avec de la crème froide"
+    ],
+    "ans": 0,
+    "exp": "Le tablage sur marbre crée des cristaux stables bêta V par refroidissement et agitation mécanique, qui ensemencent ensuite le reste de la masse."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Comment fonctionne le tempérage par « ensemencement » ?",
+    "opts": [
+      "En ajoutant de la levure",
+      "En incorporant des pistoles de chocolat déjà cristallisées (solides) dans le chocolat fondu pour l'amener à la température de travail",
+      "En ajoutant du sucre glace",
+      "En refroidissant au congélateur"
+    ],
+    "ans": 1,
+    "exp": "Les pistoles solides contiennent déjà des cristaux stables bêta V qui se multiplient dans la masse fondue."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Qu'est-ce que le « Mycryo » utilisé pour tempérer facilement le chocolat ?",
+    "opts": [
+      "Une poudre de cacao maigre",
+      "Du beurre de cacao pur en poudre déjà cristallisé en forme bêta V",
+      "Un colorant liposoluble",
+      "Un sucre anti-cristallisant"
+    ],
+    "ans": 1,
+    "exp": "Ajouté à 1 % dans le chocolat refroidi vers 34-35 °C (noir) ou 33-34 °C (lait/blanc), le Mycryo apporte directement les bons cristaux."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle est la composition légale du « chocolat blanc » ?",
+    "opts": [
+      "Beurre de cacao, sucre et produits laitiers (sans pâte/poudre de cacao)",
+      "Cacao blanchi au citron",
+      "Lait concentré et gélatine",
+      "Beurre de karité et vanille"
+    ],
+    "ans": 0,
+    "exp": "Le chocolat blanc contient au moins 20 % de beurre de cacao et 14 % de matière sèche de lait, mais aucune matière sèche de cacao dégraissée."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Qu'est-ce que le « gianduja » ?",
+    "opts": [
+      "Une ganache à la framboise",
+      "Un mélange finement broyé de chocolat, sucre et noisettes (ou amandes) torréfiées",
+      "Un chocolat noir à 90 %",
+      "Un caramel au beurre salé"
+    ],
+    "ans": 1,
+    "exp": "Originaire du Piémont, le gianduja (au moins 20 % de noisettes finement broyées) a une texture fondante, idéale en intérieur de bonbons."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Pourquoi faut-il que les moules en polycarbonate soient propres, secs et à environ 20 °C avant de mouler du chocolat ?",
+    "opts": [
+      "Pour que le chocolat colle au moule",
+      "Pour garantir une brillance miroir et une bonne rétractation au démoulage sans choc thermique excessif",
+      "Pour faire fondre le moule",
+      "Pour économiser du beurre de cacao"
+    ],
+    "ans": 1,
+    "exp": "Un moule trop froid provoque un choc thermique (traces mates) ; un moule sale ou humide empêche le démoulage et ternit le chocolat."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel type de colorant utilise-t-on pour colorer du beurre de cacao ou du chocolat blanc ?",
+    "opts": [
+      "Un colorant hydrosoluble (à l'eau)",
+      "Un colorant liposoluble (soluble dans les graisses)",
+      "Du sirop de grenadine",
+      "N'importe quel colorant liquide"
+    ],
+    "ans": 1,
+    "exp": "L'eau fait trancher/masser le chocolat : seuls les colorants liposolubles se dispersent correctement dans le beurre de cacao."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Qu'appelle-t-on « l'activité de l'eau » (Aw) dans une ganache de bonbon de chocolat ?",
+    "opts": [
+      "La quantité de crème versée",
+      "La disponibilité de l'eau libre dans la ganache, qui conditionne directement sa durée de conservation (DLUO)",
+      "La température de la crème",
+      "Le taux de cacao"
+    ],
+    "ans": 1,
+    "exp": "Plus l'Aw est basse (grâce aux sucres comme le sorbitol, le glucose ou le sucre inverti qui lient l'eau), plus la ganache se conserve longtemps sans moisir."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Qu'est-ce que le « grué de cacao » ?",
+    "opts": [
+      "La coque vide de la cabosse",
+      "Des éclats de fèves de cacao torréfiées et concassées",
+      "Du beurre de cacao râpé",
+      "Un défaut de tempérage"
+    ],
+    "ans": 1,
+    "exp": "Le grué apporte du croquant et des notes intenses de cacao torréfié dans les biscuits, nougatines et décors."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quel est l'effet d'un chocolat « sur-cristallisé » (trop refroidi ou travaillé trop longtemps) ?",
+    "opts": [
+      "Il devient très liquide",
+      "Il devient épais, pâteux, difficile à enrober et risque de ternir en refroidissant",
+      "Il ne durcit jamais",
+      "Il devient amer"
+    ],
+    "ans": 1,
+    "exp": "S'il y a trop de cristaux, le chocolat épaissit : il faut le réchauffer très légèrement (1 à 2 °C max) pour retrouver de la fluidité."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Dans un bonbon de chocolat enrobé, à quoi sert le « chablonnage » du cadre de ganache avant découpe à la guitare ?",
+    "opts": [
+      "À parfumer la ganache",
+      "À créer une fine semelle de chocolat tempéré pour manipuler et tremper les bonbons proprement",
+      "À faire fondre la ganache",
+      "À augmenter la taille du cadre"
+    ],
+    "ans": 1,
+    "exp": "Le chablonnage solidifie la base du cadre afin que les bonbons ne collent pas à la fourchette lors du trempage."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Quelle est la température idéale d'un laboratoire de chocolaterie pour travailler confortablement ?",
+    "opts": [
+      "+8 °C",
+      "+18 °C à +20 °C",
+      "+28 °C",
+      "+32 °C"
+    ],
+    "ans": 1,
+    "exp": "Entre 18 °C et 20 °C (avec moins de 50-60 % d'humidité), le chocolat cristallise régulièrement sans figer trop vite ni rester mou."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Qu'est-ce qu'un « chocolat de plantation » (ou pure origine) ?",
+    "opts": [
+      "Un chocolat issu de fèves provenant d'un seul pays ou d'une seule plantation, reflétant un terroir précis",
+      "Un chocolat bio sans sucre",
+      "Un chocolat contenant des plantes aromatiques",
+      "Un chocolat de couverture à 50 % de beurre de cacao"
+    ],
+    "ans": 0,
+    "exp": "Comme le vin, le cacao exprime des notes fruitées, florales ou boisées propres à son origine géographique."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "Comment rattraper une ganache qui a « tranché » (huile qui se sépare) ?",
+    "opts": [
+      "La jeter immédiatement",
+      "Ajouter un peu de liquide chaud (crème ou lait) et mixer au mixeur plongeant pour rétablir l'émulsion",
+      "La mettre au congélateur",
+      "Ajouter du beurre fondu"
+    ],
+    "ans": 1,
+    "exp": "Une ganache tranche souvent par manque d'eau (phase aqueuse) par rapport aux graisses : un filet de crème chaude + mixage recrée l'émulsion."
+  },
+  {
+    "cat": "Chocolaterie",
+    "q": "À quelle température réalise-t-on un flocage « velours » (pistolet à chocolat) sur un entremets congelé ?",
+    "opts": [
+      "Avec un mélange chocolat + beurre de cacao à environ 40-45 °C sur un entremets à -18 °C",
+      "Avec du chocolat froid sur un entremets chaud",
+      "Avec de la crème liquide à 10 °C",
+      "Avec du fondant à 35 °C"
+    ],
+    "ans": 0,
+    "exp": "Le choc thermique entre les gouttelettes chaudes (40-45 °C) et l'entremets congelé (-18 °C) fige instantanément le beurre de cacao en aspect velours."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Le sucre inverti est composé de :",
+    "opts": [
+      "Saccharose pur cristallisé",
+      "Glucose et fructose à parts égales",
+      "Lactose et maltose",
+      "Amidon hydrolysé seul"
+    ],
+    "ans": 1,
+    "exp": "Le sucre inverti provient de l'hydrolyse du saccharose en glucose et fructose, très absorbant d'eau."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Pour activer une pectine jaune classique en confiserie, que faut-il obligatoirement ?",
+    "opts": [
+      "Du sel et de l'alcool",
+      "Du sucre et un acide (acide citrique ou jus de citron)",
+      "Du beurre foisonné",
+      "Des blancs d'œufs"
+    ],
+    "ans": 1,
+    "exp": "La pectine HM jaune gélifie en milieu sec (sucre > 60 %) et acide (pH entre 3 et 3,5)."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "À quelle température le saccharose fond-il et commence-t-il à caraméliser ?",
+    "opts": [
+      "À 100 °C",
+      "Vers 160 - 180 °C",
+      "À plus de 250 °C",
+      "Dès 80 °C"
+    ],
+    "ans": 1,
+    "exp": "Le caramel blond commence à se former autour de 160 °C, puis brunit vers 170-180 °C."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Qu'est-ce que le 'fondant blanc' utilisé pour glacer les éclairs ?",
+    "opts": [
+      "Du chocolat blanc émulsionné",
+      "Une pâte de sucre cuite massée et micro-cristallisée",
+      "Du sucre glace délayé dans l'eau",
+      "De la meringue séchée"
+    ],
+    "ans": 1,
+    "exp": "Le fondant pâtissier est un sirop de sucre et glucose cuit à 114 °C puis battu pour faire naître de micro-cristaux."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "À quelle température maximale chauffe-t-on le fondant pour le glaçage des éclairs ?",
+    "opts": [
+      "25 °C",
+      "35 - 37 °C",
+      "55 °C",
+      "80 °C"
+    ],
+    "ans": 1,
+    "exp": "Au-delà de 37-40 °C, le fondant perd son brillant et devient mat et cassant en refroidissant."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quel instrument mesure la densité d'un sirop en degrés Baumé ?",
+    "opts": [
+      "Le densimètre ou pèse-sirop",
+      "Le thermomètre sonde",
+      "Le pH-mètre",
+      "L'hygromètre"
+    ],
+    "ans": 0,
+    "exp": "Le pèse-sirop flotte selon la concentration en sucre du liquide."
   },
   {
     "cat": "Confiserie",
@@ -742,7 +2914,7 @@ const QUESTIONS = [
       "La levure chimique"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le sirop de glucose (anti-cristallisant) gêne le regroupement des molécules de saccharose dans les caramels, pâtes de fruits et sucres cuits."
+    "exp": "Le sirop de glucose (anti-cristallisant) gêne le regroupement des molécules de saccharose dans les caramels, pâtes de fruits et sucres cuits."
   },
   {
     "cat": "Confiserie",
@@ -754,7 +2926,7 @@ const QUESTIONS = [
       "185 °C"
     ],
     "ans": 2,
-    "exp": "Minute Techno : Entre 145 °C et 155 °C, le sucre durcit et devient cassant comme du verre en refroidissant (au-delà de 160 °C, il caramélise)."
+    "exp": "Entre 145 °C et 155 °C, le sucre durcit et devient cassant comme du verre en refroidissant (au-delà de 160 °C, il caramélise)."
   },
   {
     "cat": "Confiserie",
@@ -766,7 +2938,7 @@ const QUESTIONS = [
       "Elles ont exactement le même comportement"
     ],
     "ans": 0,
-    "exp": "Minute Techno : La pectine NH fond à la chaleur et regélifie au froid (nappages, inserts). La pectine jaune crée un gel ferme définitif en milieu acide et riche en sucre (pâtes de fruits)."
+    "exp": "La pectine NH fond à la chaleur et regélifie au froid (nappages, inserts). La pectine jaune crée un gel ferme définitif en milieu acide et riche en sucre (pâtes de fruits)."
   },
   {
     "cat": "Confiserie",
@@ -778,7 +2950,7 @@ const QUESTIONS = [
       "98° Brix"
     ],
     "ans": 2,
-    "exp": "Minute Techno : Autour de 72-75° Brix (environ 106-107 °C), la concentration en sucre et l'ajout d'acide citrique en fin de cuisson assurent une gélification nette et une longue conservation."
+    "exp": "Autour de 72-75° Brix (environ 106-107 °C), la concentration en sucre et l'ajout d'acide citrique en fin de cuisson assurent une gélification nette et une longue conservation."
   },
   {
     "cat": "Confiserie",
@@ -790,7 +2962,7 @@ const QUESTIONS = [
       "La cassonade"
     ],
     "ans": 1,
-    "exp": "Minute Techno : L'isomalt est peu hygroscopique (absorbe peu l'humidité) et ne caramélise pas à 160-170 °C, ce qui le rend idéal pour les décors artistiques durables."
+    "exp": "L'isomalt est peu hygroscopique (absorbe peu l'humidité) et ne caramélise pas à 160-170 °C, ce qui le rend idéal pour les décors artistiques durables."
   },
   {
     "cat": "Confiserie",
@@ -802,7 +2974,7 @@ const QUESTIONS = [
       "Pour remplacer le thermomètre"
     ],
     "ans": 1,
-    "exp": "Minute Techno : L'acidité hydrolyse une partie du saccharose en glucose + fructose (sucre inverti), ce qui freine la recristallisation."
+    "exp": "L'acidité hydrolyse une partie du saccharose en glucose + fructose (sucre inverti), ce qui freine la recristallisation."
   },
   {
     "cat": "Confiserie",
@@ -814,7 +2986,151 @@ const QUESTIONS = [
       "Le caramel mou se cuit à 200 °C"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Plus on cuit haut, plus l'eau s'évapore et plus le caramel durcit en refroidissant (118-122 °C pour un caramel mou au beurre/crème)."
+    "exp": "Plus on cuit haut, plus l'eau s'évapore et plus le caramel durcit en refroidissant (118-122 °C pour un caramel mou au beurre/crème)."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quelle est la différence entre un « praliné » et une « pâte de noisette » ?",
+    "opts": [
+      "Le praliné contient des fruits secs caramélisés puis broyés ; la pâte de noisette est 100 % noisettes torréfiées sans sucre",
+      "La pâte de noisette contient 80 % de sucre",
+      "Le praliné ne contient pas de fruits secs",
+      "Ce sont deux produits identiques"
+    ],
+    "ans": 0,
+    "exp": "Un praliné classique contient au moins 50 % de fruits secs (amandes/noisettes) et du sucre caramélisé."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Qu'appelle-t-on « sabler » des amandes ou des noisettes en confiserie ?",
+    "opts": [
+      "Les laver à l'eau froide",
+      "Les enrober de sucre cuit qui recristallise en croûte blanche sableuse autour du fruit avant de caraméliser",
+      "Les mixer en farine",
+      "Les frire dans l'huile"
+    ],
+    "ans": 1,
+    "exp": "Le sablage (ou chouchous/pralines) se fait en versant les fruits dans un sirop à 118-121 °C et en remuant hors du feu jusqu'au massage du sucre."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quelle est la base d'une « guimauve » artisanale ?",
+    "opts": [
+      "Un sirop de sucre/glucose cuit (≈ 110-125 °C) foisonné avec de la gélatine (et parfois des blancs d'œufs)",
+      "De la pâte d'amande fouettée",
+      "De la crème chantilly et de l'agar-agar",
+      "Du chocolat blanc monté"
+    ],
+    "ans": 0,
+    "exp": "Le foisonnement du sirop chaud avec la gélatine incorpore l'air et donne la texture élastique et fondante de la guimauve."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quel est le rôle de la « nougatine » en pâtisserie-confiserie ?",
+    "opts": [
+      "Garnir un éclair",
+      "Mélange de caramel (sucre + glucose) et d'amandes hachées/effilées chaudes, utilisé pour les décors et pièces montées",
+      "Remplacer la génoise",
+      "Faire un glaçage miroir"
+    ],
+    "ans": 1,
+    "exp": "La nougatine se travaille chaude (vers 60-70 °C) sur tapis silicone avant de durcir en refroidissant."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Pourquoi conserve-t-on les décors en sucre tiré ou en nougatine dans une boîte hermétique avec du gel de silice (ou de la chaux vive) ?",
+    "opts": [
+      "Pour les garder chauds",
+      "Pour absorber l'humidité ambiante qui fait fondre et coller le sucre",
+      "Pour les parfumer",
+      "Pour les rendre plus souples"
+    ],
+    "ans": 1,
+    "exp": "Le sucre cuit est très hygroscopique : l'humidité de l'air le fait poisser et ramollir rapidement."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Qu'est-ce que le « nougat de Montélimar » sur le plan réglementaire ?",
+    "opts": [
+      "Il doit contenir au moins 30 % d'amandes (ou 28 % amandes + 2 % pistaches) et 25 % de miel par rapport aux matières sucrantes",
+      "Il ne contient pas de miel",
+      "Il est fabriqué uniquement avec des cacahuètes",
+      "Il contient du chocolat blanc"
+    ],
+    "ans": 0,
+    "exp": "Le nougat de Montélimar associe blancs montés, sirop de sucre cuit et miel cuit, puis fruits secs torréfiés chauds."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Pourquoi ajoute-t-on la solution d'acide citrique tout à la fin de la cuisson d'une pâte de fruits ?",
+    "opts": [
+      "Pour refroidir la casserole",
+      "Parce que la gélification de la pectine jaune se déclenche immédiatement dès que le pH baisse",
+      "Pour faire mousser la purée",
+      "Pour éviter d'utiliser du sucre"
+    ],
+    "ans": 1,
+    "exp": "Si on ajoutait l'acide trop tôt, la pâte de fruits gélifierait dans la casserole avant de pouvoir être coulée en cadre."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Qu'est-ce que la « pâte d'amande » (ou massepain) ?",
+    "opts": [
+      "Un mélange de poudre d'amande et de sucre (avec sirop/glucose), classé selon son pourcentage d'amandes (ex. 33 %, 50 %, 70 %)",
+      "De la crème d'amande cuite au four",
+      "Du praliné mélangé à du beurre",
+      "De la farine de blé parfumée à l'amande amère"
+    ],
+    "ans": 0,
+    "exp": "Une pâte d'amande à 50 % (ou 70 % en confiserie fine) est moins sucrée et plus riche en goût qu'une pâte à 33 % (souvent utilisée pour le décor)."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Que signifie « décuire » un caramel ?",
+    "opts": [
+      "Le faire refroidir au congélateur",
+      "Stopper net sa cuisson en ajoutant un liquide chaud (crème, beurre, purée de fruits ou eau)",
+      "Le remettre sur le feu",
+      "Le passer au tamis"
+    ],
+    "ans": 1,
+    "exp": "On décuit toujours avec un liquide chaud pour limiter les projections de vapeur et éviter que le caramel ne fige en bloc dur."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "À quelle température correspond le stade du « petit boulé » en cuisson du sucre ?",
+    "opts": [
+      "100 °C",
+      "116 °C à 121 °C",
+      "145 °C",
+      "170 °C"
+    ],
+    "ans": 1,
+    "exp": "C'est la température de référence pour la meringue italienne, la pâte à bombe et les caramels mous."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Quel est le rôle du « sorbitol » utilisé en confiserie et ganaches ?",
+    "opts": [
+      "Colorer en rouge",
+      "Humectant (polyol) qui retient l'eau, garde le moelleux et prolonge la conservation",
+      "Faire lever les biscuits",
+      "Remplacer le beurre de cacao"
+    ],
+    "ans": 1,
+    "exp": "Le sorbitol abaisse l'activité de l'eau (Aw) et empêche les ganaches ou confiseries de sécher trop vite."
+  },
+  {
+    "cat": "Confiserie",
+    "q": "Pourquoi nettoie-t-on les parois de la casserole au pinceau humide lors de la cuisson d'un sirop de sucre ?",
+    "opts": [
+      "Pour refroidir la casserole",
+      "Pour dissoudre les cristaux de sucre collés sur les bords qui risqueraient de faire masser tout le sirop",
+      "Pour ajouter de l'eau dans la recette",
+      "Pour faire briller le cuivre"
+    ],
+    "ans": 1,
+    "exp": "Un seul cristal de saccharose qui retombe dans le sirop concentré peut déclencher une recristallisation en chaîne (le massage)."
   },
   {
     "cat": "Glacerie",
@@ -826,7 +3142,7 @@ const QUESTIONS = [
       "Augmenter le taux de matière grasse"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Ces sucres ont un Pouvoir Anti-Congelant (PAC) supérieur au saccharose, ce qui évite d'obtenir une glace trop dure au congélateur."
+    "exp": "Ces sucres ont un Pouvoir Anti-Congelant (PAC) supérieur au saccharose, ce qui évite d'obtenir une glace trop dure au congélateur."
   },
   {
     "cat": "Glacerie",
@@ -838,7 +3154,7 @@ const QUESTIONS = [
       "80 %"
     ],
     "ans": 2,
-    "exp": "Minute Techno : Un sorbet classique doit contenir au moins 25 % de fruits, mais l'appellation « Plein fruit » impose au minimum 45 % (20 % pour les fruits acides comme le citron)."
+    "exp": "Un sorbet classique doit contenir au moins 25 % de fruits, mais l'appellation « Plein fruit » impose au minimum 45 % (20 % pour les fruits acides comme le citron)."
   },
   {
     "cat": "Glacerie",
@@ -850,7 +3166,235 @@ const QUESTIONS = [
       "La quantité de sucre total"
     ],
     "ans": 1,
-    "exp": "Minute Techno : Le foisonnement apporte légèreté et onctuosité à la glace. En pâtisserie artisanale, il se situe souvent entre 25 % et 40 %."
+    "exp": "Le foisonnement apporte légèreté et onctuosité à la glace. En pâtisserie artisanale, il se situe souvent entre 25 % et 40 %."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "À quelle température pasteurise-t-on généralement un mix à crème glacée (pasteurisation haute) ?",
+    "opts": [
+      "50 °C",
+      "85 °C pendant quelques secondes/minutes puis refroidissement rapide à +4 °C",
+      "100 °C pendant 15 minutes",
+      "60 °C sans refroidir"
+    ],
+    "ans": 1,
+    "exp": "La pasteurisation à 85 °C détruit les germes pathogènes, dissout les stabilisants et améliore la texture avant la maturation."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quel est le rôle de la « maturation » d'un mix à glace à +4 °C pendant 4 à 12 heures avant turbinage ?",
+    "opts": [
+      "Faire fermenter le lait",
+      "Hydrater les protéines et stabilisants, cristalliser les matières grasses et développer les arômes",
+      "Congeler le mix",
+      "Évaporer l'eau"
+    ],
+    "ans": 1,
+    "exp": "La maturation donne une glace plus onctueuse, mieux foisonnée et qui fond plus lentement à la dégustation."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Que signifie l'abréviation « POD » (ou PS) lors de l'équilibrage d'une recette de glace ?",
+    "opts": [
+      "Poids d'Origine Directe",
+      "Pouvoir Sucrant (Power of Dilution / Pouvoir Édulcorant)",
+      "Point d'Origine de Décongélation",
+      "Pourcentage d'Oxygène Dissous"
+    ],
+    "ans": 1,
+    "exp": "Équilibrer une glace consiste à ajuster à la fois son pouvoir sucrant (POD/PS) et son pouvoir antigel (PAC) grâce à plusieurs sucres."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quelle est la principale différence entre une « crème glacée » et une « glace aux œufs » ?",
+    "opts": [
+      "La crème glacée contient au moins 5 % de matières grasses laitières ; la glace aux œufs contient au moins 7 % de jaunes d'œufs",
+      "La crème glacée ne contient pas de sucre",
+      "La glace aux œufs ne contient pas de lait",
+      "Il n'y a aucune différence"
+    ],
+    "ans": 0,
+    "exp": "Le Code des pratiques loyales des glaces définit précisément les taux minimums de matières grasses laitières et de jaunes d'œufs."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quel est le rôle du « stabilisateur » (ex. farine de graines de caroube, gomme guar) dans une glace ou un sorbet ?",
+    "opts": [
+      "Donner un goût sucré",
+      "Lier l'eau libre pour limiter la formation de gros cristaux de glace et obtenir une texture lisse",
+      "Remplacer les fruits",
+      "Colorer le mix"
+    ],
+    "ans": 1,
+    "exp": "Dosé à quelques grammes par litre (0,3 à 0,5 %), le stabilisateur empêche le pailletage (gros cristaux) pendant le stockage au congélateur."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "À quelle température sort généralement une glace de la turbine avant d'être passée en cellule de surgélation ?",
+    "opts": [
+      "-2 °C",
+      "-8 °C à -10 °C",
+      "-25 °C",
+      "+4 °C"
+    ],
+    "ans": 1,
+    "exp": "En sortie de turbine (vers -8 à -10 °C), la glace est souple et moulable ; on la passe aussitôt en cellule (-35 °C) pour figer de tout petits cristaux."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Pourquoi ajoute-t-on souvent de la poudre de lait écrémé (0 % MG) dans une crème glacée ?",
+    "opts": [
+      "Pour augmenter la matière grasse",
+      "Pour augmenter l'extrait sec dégraissé du lait (ESDL), qui apporte du corps et fixe l'eau",
+      "Pour remplacer le sucre",
+      "Pour acidifier la glace"
+    ],
+    "ans": 1,
+    "exp": "Attention toutefois à ne pas dépasser ~11 % d'ESDL, sinon le lactose risque de cristalliser et de donner une texture sableuse."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Qu'est-ce qu'un « parfait glacé » ?",
+    "opts": [
+      "Un sorbet aux fruits rouges",
+      "Une mousse glacée à base de pâte à bombe + crème fouettée, prise au froid sans passage en turbine",
+      "Une glace à l'eau",
+      "Un biscuit glacé"
+    ],
+    "ans": 1,
+    "exp": "Grâce à l'air de la pâte à bombe et de la crème fouettée (et à la richesse en sucres/gras), le parfait reste fondant sans turbinage."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quel est l'effet de l'alcool ajouté dans un sorbet (ex. sorbet poire-Williams ou champagne) ?",
+    "opts": [
+      "Il fait durcir le sorbet comme de la pierre",
+      "Il abaisse fortement le point de congélation (très fort pouvoir antigel) et empêche le sorbet de durcir s'il est surdosé",
+      "Il n'a aucun effet sur la texture",
+      "Il fait monter le sorbet"
+    ],
+    "ans": 1,
+    "exp": "L'alcool a un PAC très élevé : il faut le doser avec précision (souvent 2 à 4 % max) et adapter les sucres en conséquence."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quelle est la température idéale de dégustation d'une crème glacée ou d'un sorbet (en vitrine de service) ?",
+    "opts": [
+      "-25 °C",
+      "-18 °C",
+      "-12 °C à -14 °C",
+      "0 °C"
+    ],
+    "ans": 2,
+    "exp": "On stocke à -18 °C, mais on sert idéalement autour de -12 à -14 °C pour que la texture soit souple et que les arômes s'expriment."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Qu'est-ce que l'« extrait sec total » d'un mix à glace ?",
+    "opts": [
+      "Uniquement le poids du sucre",
+      "L'ensemble des matières solides (sucres, graisses, protéines, fruits, stabilisants), c'est-à-dire tout sauf l'eau",
+      "Le poids de la glace après cuisson",
+      "Le pourcentage d'air"
+    ],
+    "ans": 1,
+    "exp": "Une crème glacée équilibrée affiche généralement 36 à 42 % d'extrait sec total ; un sorbet autour de 28 à 34 %."
+  },
+  {
+    "cat": "Glacerie",
+    "q": "Quelle est la cause principale d'une glace qui devient « pailletée » (gros cristaux d'eau) au congélateur ?",
+    "opts": [
+      "Un excès de crème fraîche",
+      "Des variations de température (rupture de la chaîne du froid) ou un manque d'extrait sec / stabilisant",
+      "Un temps de maturation trop long",
+      "Un excès de vanille"
+    ],
+    "ans": 1,
+    "exp": "À chaque réchauffement puis recongélation, l'eau libre fond et reforme des cristaux de plus en plus gros."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle est la zone thermique de multiplication rapide des bactéries ?",
+    "opts": [
+      "Entre -18 °C et 0 °C",
+      "Entre +10 °C et +63 °C",
+      "Entre +63 °C et +100 °C",
+      "Au-dessus de 100 °C"
+    ],
+    "ans": 1,
+    "exp": "La zone de danger biologique se situe entre +10 °C et +63 °C, température de vigilance en labo."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle bactérie pathogène est la plus fréquemment liée aux œufs coquille souillés ?",
+    "opts": [
+      "Le bacille de Koch",
+      "Salmonella (salmonelle)",
+      "Lactobacillus",
+      "Penicillium roqueforti"
+    ],
+    "ans": 1,
+    "exp": "Les salmonelles sont hébergées dans le tube digestif des volailles et peuvent contaminer les préparations aux œufs."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que signifie le sigle HACCP en restauration et métiers de bouche ?",
+    "opts": [
+      "Hygiène Alimentaire Contrôlée par Certificat Professionnel",
+      "Hazard Analysis Critical Control Point (Analyse des dangers et points critiques)",
+      "Haute Autorité de Contrôle Culinaire et Pâtissier",
+      "Homologation des Ateliers de Cuisine et Cuisson Pro"
+    ],
+    "ans": 1,
+    "exp": "L'HACCP est la méthode scientifique standardisée d'évaluation des risques et sécurité sanitaire."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quel document obligatoire en labo récapitule les contrôles quotidiens de température des frigos ?",
+    "opts": [
+      "Le registre d'ordonnancement",
+      "Le plan de maîtrise sanitaire (PMS) et les fiches d'enregistrement",
+      "Le livret de paie",
+      "Le bon d'économat"
+    ],
+    "ans": 1,
+    "exp": "Le relevé régulier des températures positives et négatives fait partie intégrante du PMS."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Pourquoi est-il interdit d'utiliser un torchon en tissu pour s'essuyer les mains en labo agroalimentaire ?",
+    "opts": [
+      "Il raye les plans de travail",
+      "C'est un nid à microbes transmetteur de contaminations croisées",
+      "Il absorbe trop d'eau",
+      "Il coûte trop cher"
+    ],
+    "ans": 1,
+    "exp": "Le séchage des mains doit impérativement se faire avec du papier jetable non réutilisable."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que doit-on faire obligatoirement après avoir manipulé des coquilles d'œufs crus ?",
+    "opts": [
+      "S'essuyer sur son tablier",
+      "Se laver et se désinfecter immédiatement les mains",
+      "Boire un verre d'eau",
+      "Changer de thermomètre"
+    ],
+    "ans": 1,
+    "exp": "L'extérieur des coquilles peut véhiculer des germes fécaux et des salmonelles : lavage immédiat obligatoire."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Pourquoi la planche à découper en bois est-elle proscrite dans un laboratoire professionnel de pâtisserie ?",
+    "opts": [
+      "Elle est trop lourde",
+      "Le bois est poreux, absorbe l'humidité et retient les bactéries même lavé",
+      "Elle use les couteaux",
+      "Elle change le goût du chocolat"
+    ],
+    "ans": 1,
+    "exp": "Les matériaux poreux sont interdits au profit du polyéthylène haute densité ou de l'inox lisse."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -862,7 +3406,7 @@ const QUESTIONS = [
       "+12 °C"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Les denrées très périssables comme les crèmes à base d'œufs et de lait doivent être conservées entre 0 °C et +4 °C."
+    "exp": "Les denrées très périssables comme les crèmes à base d'œufs et de lait doivent être conservées entre 0 °C et +4 °C."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -874,7 +3418,7 @@ const QUESTIONS = [
       "Une nuit entière"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Le refroidissement rapide (+63 °C → +10 °C en moins de 2 heures) évite la prolifération microbienne dans la zone dangereuse."
+    "exp": "Le refroidissement rapide (+63 °C → +10 °C en moins de 2 heures) évite la prolifération microbienne dans la zone dangereuse."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -886,7 +3430,7 @@ const QUESTIONS = [
       "Date de Livraison Conseillée"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La DLC (« À consommer jusqu'au... ») concerne les produits très périssables. Au-delà, le produit est impropre à la consommation (contrairement à la DDM)."
+    "exp": "La DLC (« À consommer jusqu'au... ») concerne les produits très périssables. Au-delà, le produit est impropre à la consommation (contrairement à la DDM)."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -898,7 +3442,7 @@ const QUESTIONS = [
       "Microbe, Moisissure, Ménage, Masque, Mains"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Les 5M permettent d'analyser toutes les sources possibles de contamination en laboratoire : Matière, Milieu, Méthode, Matériel et Main-d'œuvre."
+    "exp": "Les 5M permettent d'analyser toutes les sources possibles de contamination en laboratoire : Matière, Milieu, Méthode, Matériel et Main-d'œuvre."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -910,7 +3454,7 @@ const QUESTIONS = [
       "Cuire tous les produits à la suite"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La marche en avant évite les contaminations croisées : réception/décartonnage → stockage → fabrication → produit fini, sans retour en arrière."
+    "exp": "La marche en avant évite les contaminations croisées : réception/décartonnage → stockage → fabrication → produit fini, sans retour en arrière."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -922,7 +3466,7 @@ const QUESTIONS = [
       "24"
     ],
     "ans": 2,
-    "exp": "Minute Techno : Il existe 14 allergènes majeurs (gluten, œufs, lait, fruits à coque, arachides, soja, sésame, sulfites, etc.) à afficher obligatoirement pour le consommateur."
+    "exp": "Il existe 14 allergènes majeurs (gluten, œufs, lait, fruits à coque, arachides, soja, sésame, sulfites, etc.) à afficher obligatoirement pour le consommateur."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -934,7 +3478,7 @@ const QUESTIONS = [
       "Dans l'eau chaude du plongeoir"
     ],
     "ans": 1,
-    "exp": "Minute Techno : La décongélation doit impérativement se faire au froid positif (0 à +4 °C) pour bloquer la multiplication bactérienne (jamais à température ambiante)."
+    "exp": "La décongélation doit impérativement se faire au froid positif (0 à +4 °C) pour bloquer la multiplication bactérienne (jamais à température ambiante)."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -946,7 +3490,7 @@ const QUESTIONS = [
       "Le détergent ne se rince jamais"
     ],
     "ans": 0,
-    "exp": "Minute Techno : On ne désinfecte bien que ce qui est propre ! L'ordre est : prélavage → nettoyage (détergent) → rinçage → désinfection (avec temps de contact) → rinçage final."
+    "exp": "On ne désinfecte bien que ce qui est propre ! L'ordre est : prélavage → nettoyage (détergent) → rinçage → désinfection (avec temps de contact) → rinçage final."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -958,7 +3502,7 @@ const QUESTIONS = [
       "Lactobacillus"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Listeria monocytogenes est une bactérie psychrotrophe : elle se développe même à +4 °C, d'où l'importance vitale du nettoyage des chambres froides et du respect des DLC."
+    "exp": "Listeria monocytogenes est une bactérie psychrotrophe : elle se développe même à +4 °C, d'où l'importance vitale du nettoyage des chambres froides et du respect des DLC."
   },
   {
     "cat": "HACCP & Hygiène",
@@ -970,15 +3514,257 @@ const QUESTIONS = [
       "Température, Air, Contact, Stockage"
     ],
     "ans": 0,
-    "exp": "Minute Techno : Si l'un des 4 facteurs (Température, Action mécanique, Chimie, Temps) diminue, il faut compenser en augmentant un autre pour garder la même efficacité."
+    "exp": "Si l'un des 4 facteurs (Température, Action mécanique, Chimie, Temps) diminue, il faut compenser en augmentant un autre pour garder la même efficacité."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que signifie la mention « DDM » (anciennement DLUO) sur un emballage alimentaire ?",
+    "opts": [
+      "Date de Durabilité Minimale (« À consommer de préférence avant le... »)",
+      "Date de Destruction Maximale",
+      "Durée de Décongélation Minimale",
+      "Date de Distribution Marchande"
+    ],
+    "ans": 0,
+    "exp": "Contrairement à la DLC, un produit dont la DDM est dépassée reste consommable sans danger sanitaire, mais peut perdre en goût ou texture."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle est la température réglementaire de conservation des produits surgelés ?",
+    "opts": [
+      "-6 °C",
+      "-12 °C",
+      "-18 °C (ou plus froid)",
+      "0 °C"
+    ],
+    "ans": 2,
+    "exp": "La chaîne du froid négatif impose une température inférieure ou égale à -18 °C à cœur."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que signifie le « décartonnage » à la réception des marchandises ?",
+    "opts": [
+      "Vérifier la facture",
+      "Retirer les emballages externes en carton/bois avant d'entrer les produits en zone propre ou en chambre froide",
+      "Jeter les produits périmés",
+      "Ranger les cartons au sol"
+    ],
+    "ans": 1,
+    "exp": "Les cartons de transport sont souillés (poussière, insectes, sol des camions) et ne doivent jamais entrer dans les chambres froides propres."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que signifie la règle « FIFO » (ou PEPS) pour la gestion des stocks en laboratoire ?",
+    "opts": [
+      "Froid Intérieur / Froid Ouvert",
+      "Premier Entré, Premier Sorti (First In, First Out)",
+      "Farine Incorporée en Fin d'Opération",
+      "Fiche d'Information Fournisseur Obligatoire"
+    ],
+    "ans": 1,
+    "exp": "La rotation PEPS/FIFO permet d'utiliser en priorité les lots les plus anciens (ou à DLC la plus proche) pour éviter le gaspillage et les dépassements."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle bactérie est souvent transmise par le personnel (plaies infectées aux mains, rhume, nez/gorge) lors de la manipulation des crèmes ?",
+    "opts": [
+      "Staphylococcus aureus (staphylocoque doré)",
+      "Levure de bière",
+      "Bifidus",
+      "Penicillium"
+    ],
+    "ans": 0,
+    "exp": "Staphylococcus aureus produit une toxine résistante à la chaleur : d'où le port de pansement étanche + gant bleu sur toute coupure, et le lavage fréquent des mains."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Qu'est-ce que la « traçabilité » en boulangerie-pâtisserie ?",
+    "opts": [
+      "Le plan d'évacuation incendie",
+      "La capacité à retrouver l'origine des matières premières (lots, fournisseurs, dates) en cas d'alerte sanitaire",
+      "Le traçage des gabarits en carton",
+      "Le suivi des ventes en caisse"
+    ],
+    "ans": 1,
+    "exp": "Conserver les étiquettes (ou les photographier/enregistrer) permet d'identifier rapidement un lot contaminé en cas de rappel produit."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle est la durée de conservation maximale généralement admise pour une préparation maison refroidie (type crème pâtissière) stockée à +4 °C ?",
+    "opts": [
+      "J+1 à J+3 maximum (selon le PMS de l'entreprise)",
+      "10 jours",
+      "15 jours",
+      "1 mois"
+    ],
+    "ans": 0,
+    "exp": "Sans étude de vieillissement spécifique, la règle prudente en laboratoire est J+3 maximum (jour de fabrication inclus) à 0/+4 °C."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quelle est la température minimale de maintien en « liaison chaude » pour un plat ou une préparation chaude (ex. quiche, feuilleté salé) ?",
+    "opts": [
+      "+40 °C",
+      "+50 °C",
+      "+63 °C à cœur",
+      "+90 °C"
+    ],
+    "ans": 2,
+    "exp": "Au-dessus de +63 °C, la multiplication de la plupart des bactéries pathogènes est bloquée."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Pourquoi le port de bijoux (bagues, montres, bracelets) est-il interdit en laboratoire ?",
+    "opts": [
+      "Pour ne pas les rayer",
+      "Ils empêchent un lavage efficace des mains, abritent des bactéries et risquent de tomber dans les préparations (danger physique)",
+      "Parce qu'ils conduisent l'électricité",
+      "Pour aller plus vite"
+    ],
+    "ans": 1,
+    "exp": "Les bijoux cumulent deux dangers HACCP : biologique (microbes sous les bagues) et physique (corps étranger dans un gâteau)."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Quels sont les 3 grands types de dangers analysés dans la méthode HACCP ?",
+    "opts": [
+      "Biologique, Chimique et Physique (+ Allergènes)",
+      "Thermique, Électrique et Mécanique",
+      "Financier, Commercial et Juridique",
+      "Liquide, Solide et Gazeux"
+    ],
+    "ans": 0,
+    "exp": "Biologique (bactéries, virus), Chimique (résidus de détergents, pesticides) et Physique (verre, métal, cheveux, plastique), auxquels s'ajoutent les allergènes."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Peut-on recongeler un produit alimentaire déjà décongelé ?",
+    "opts": [
+      "Oui, jusqu'à 3 fois",
+      "Non, jamais (sauf s'il a subi une cuisson complète à cœur entre-temps)",
+      "Oui, s'il sent bon",
+      "Oui, uniquement pour les crèmes"
+    ],
+    "ans": 1,
+    "exp": "La décongélation relance la multiplication bactérienne ; recongeler un produit cru/frais figerait une charge microbienne dangereuse."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "À quoi sert un « lave-mains à commande non manuelle » (au genou, au pied ou à cellule) en laboratoire ?",
+    "opts": [
+      "À économiser du savon",
+      "À éviter de recontaminer ses mains propres en refermant le robinet",
+      "À laver les plaques de cuisson",
+      "À refroidir les crèmes"
+    ],
+    "ans": 1,
+    "exp": "C'est un équipement obligatoire : si on touche un robinet sale après s'être lavé les mains, le lavage devient inutile."
+  },
+  {
+    "cat": "HACCP & Hygiène",
+    "q": "Que faut-il vérifier impérativement lors de la réception d'une livraison de produits frais ?",
+    "opts": [
+      "Uniquement le prix sur le bon",
+      "La température des produits, l'intégrité des emballages, les DLC et la propreté du véhicule",
+      "La couleur du camion",
+      "Le nom du chauffeur uniquement"
+    ],
+    "ans": 1,
+    "exp": "En cas de non-conformité (température trop élevée, emballage percé, DLC dépassée), le produit doit être refusé et consigné."
   }
 ];
 
 const THEMES = ["Tous les thèmes", ...new Set(QUESTIONS.map(q => q.cat))];
 let selectedTheme = "Tous les thèmes";
+let lastLimit = 10;
+let isDailyMode = false;
 let sessionQuestions = [];
 let current = 0;
 let score = 0;
+
+const AMAZON_STORE = "https://www.amazon.fr/stores/author/B0H2ZGW58G/allbooks";
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getDailyIndex() {
+  const key = getTodayKey();
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = ((hash << 5) - hash) + key.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash) % QUESTIONS.length;
+}
+
+function refreshDailyUI() {
+  const today = getTodayKey();
+  const lastDone = localStorage.getItem('cj_daily_last');
+  const streak = parseInt(localStorage.getItem('cj_daily_streak') || '0', 10);
+  const badge = document.getElementById('streakBadge');
+  const btn = document.getElementById('dailyBtn');
+  const desc = document.getElementById('dailyDesc');
+
+  badge.textContent = `Série : ${streak} jour${streak > 1 ? 's' : ''}`;
+  if (lastDone === today) {
+    btn.textContent = "✅ Défi du jour relevé ! Revoir la question";
+    btn.classList.add('done');
+    desc.textContent = "Bravo ! Revenez demain pour prolonger votre série.";
+  } else {
+    btn.textContent = "Relever le défi du jour →";
+    btn.classList.remove('done');
+    desc.textContent = "1 question bonus chaque jour pour garder les réflexes pro.";
+  }
+}
+
+function markDailyCompleted() {
+  const today = getTodayKey();
+  const lastDone = localStorage.getItem('cj_daily_last');
+  if (lastDone === today) return;
+
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  const yKey = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+
+  let streak = parseInt(localStorage.getItem('cj_daily_streak') || '0', 10);
+  streak = (lastDone === yKey) ? streak + 1 : 1;
+
+  localStorage.setItem('cj_daily_last', today);
+  localStorage.setItem('cj_daily_streak', String(streak));
+  refreshDailyUI();
+}
+
+function startDailyChallenge() {
+  isDailyMode = true;
+  sessionQuestions = [QUESTIONS[getDailyIndex()]];
+  current = 0;
+  score = 0;
+  document.getElementById('dailyCard').classList.add('hidden');
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getContextualLink(q) {
+  const txt = (q.cat + " " + q.q + " " + q.exp).toLowerCase();
+  if (txt.includes("tarte") || txt.includes("fonçage") || txt.includes("sablé") || txt.includes("brisée") || txt.includes("sucrée")) {
+    return `<br><a class="ctx-link" href="${AMAZON_STORE}" target="_blank" rel="noopener">📖 Aller plus loin : voir mon livre sur les tartes &amp; pâtes (Amazon) ↗</a>`;
+  }
+  if (txt.includes("chocolat") || txt.includes("tempérage") || txt.includes("ganache") || txt.includes("cacao")) {
+    return `<br><a class="ctx-link" href="${AMAZON_STORE}" target="_blank" rel="noopener">📖 Maîtriser le chocolat : voir mes guides techniques sur Amazon ↗</a>`;
+  }
+  if (txt.includes("feuillet") || txt.includes("tourage") || txt.includes("croissant") || txt.includes("brioche")) {
+    return `<br><a class="ctx-link" href="${AMAZON_STORE}" target="_blank" rel="noopener">📖 Réussir vos pâtes &amp; tourages : voir mes carnets sur Amazon ↗</a>`;
+  }
+  if (txt.includes("coefficient") || txt.includes("coût") || txt.includes("hydratation") || txt.includes("température de base")) {
+    return `<br><a class="ctx-link" href="https://www.chefjako.fr/apprentissage-ressources/la-boite-a-outils-du-patissier" target="_blank" rel="noopener">🧰 Calculer automatiquement dans la Boîte à outils (chefjako.fr) ↗</a>`;
+  }
+  return `<br><a class="ctx-link" href="${AMAZON_STORE}" target="_blank" rel="noopener">📖 Retrouver mes carnets de recettes &amp; révisions sur Amazon ↗</a>`;
+}
 let deferredPrompt = null;
 
 // Build theme chips
@@ -1003,6 +3789,23 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// Masquer le bandeau d'installation si déjà installé ou ouvert depuis l'icône
+const installBanner = document.getElementById('installBanner');
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+function hideInstallBanner() {
+  if (installBanner) installBanner.classList.add('hidden');
+}
+
+if (isStandalone || localStorage.getItem('cj_pwa_installed') === '1') {
+  hideInstallBanner();
+}
+
+window.addEventListener('appinstalled', () => {
+  localStorage.setItem('cj_pwa_installed', '1');
+  hideInstallBanner();
+});
+
 // PWA Install Prompt
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -1012,21 +3815,77 @@ window.addEventListener('beforeinstallprompt', (e) => {
 document.getElementById('installBtn').addEventListener('click', async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    const choice = await deferredPrompt.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      localStorage.setItem('cj_pwa_installed', '1');
+      hideInstallBanner();
+    }
     deferredPrompt = null;
   } else {
     document.getElementById('iosModal').classList.remove('hidden');
   }
 });
 
+// --- PARTAGE SUR TOUS LES RÉSEAUX ---
+let lastNoteText = "";
+let currentShareText = "";
+const APP_URL = window.location.href.split('#')[0];
+
+function openShare(customText) {
+  const text = customText || "Révisez la technologie (Boulangerie, Pâtisserie, Chocolaterie, Confiserie, HACCP) avec l'appli gratuite Quiz Techno d'Atelier Chef Jako !";
+  currentShareText = text;
+
+  if (navigator.share) {
+    navigator.share({
+      title: "Quiz Techno – Atelier Chef Jako",
+      text: text,
+      url: APP_URL
+    }).catch(() => {});
+  } else {
+    const encText = encodeURIComponent(text + " " + APP_URL);
+    const encUrl = encodeURIComponent(APP_URL);
+    const encSubj = encodeURIComponent("Quiz Techno – Atelier Chef Jako");
+    document.getElementById('sharePreviewText').textContent = text;
+    document.getElementById('shWa').href = `https://wa.me/?text=${encText}`;
+    document.getElementById('shFb').href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+    document.getElementById('shX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encUrl}`;
+    document.getElementById('shLi').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`;
+    document.getElementById('shMail').href = `mailto:?subject=${encSubj}&body=${encText}`;
+    document.getElementById('copyOk').style.display = 'none';
+    document.getElementById('shareModal').classList.remove('hidden');
+  }
+}
+
+function shareScore() {
+  const msg = `J'ai obtenu ${lastNoteText} au Quiz Techno d'Atelier Chef Jako ! Peux-tu faire mieux ?`;
+  openShare(msg);
+}
+
+function closeShareModal() {
+  document.getElementById('shareModal').classList.add('hidden');
+}
+
+function copyShareLink() {
+  const full = currentShareText + " " + APP_URL;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full).then(() => {
+      document.getElementById('copyOk').style.display = 'block';
+    }).catch(() => {});
+  }
+}
+
 function closeModal() {
   document.getElementById('iosModal').classList.add('hidden');
 }
 
 function goHome() {
+  isDailyMode = false;
+  refreshDailyUI();
+  document.getElementById('dailyCard').classList.remove('hidden');
   document.getElementById('homeScreen').classList.remove('hidden');
   document.getElementById('quizScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function shuffle(arr) {
@@ -1038,7 +3897,14 @@ function shuffle(arr) {
   return copy;
 }
 
+function replaySame() {
+  startQuiz(lastLimit);
+}
+
 function startQuiz(limit) {
+  isDailyMode = false;
+  lastLimit = limit;
+  document.getElementById('dailyCard').classList.add('hidden');
   const pool = selectedTheme === "Tous les thèmes"
     ? QUESTIONS
     : QUESTIONS.filter(q => q.cat === selectedTheme);
@@ -1052,24 +3918,28 @@ function startQuiz(limit) {
   document.getElementById('resultScreen').classList.add('hidden');
   document.getElementById('quizScreen').classList.remove('hidden');
   renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderQuestion() {
   const q = sessionQuestions[current];
   document.getElementById('qCounter').textContent = `Question ${current + 1} / ${sessionQuestions.length}`;
+  document.getElementById('liveScore').textContent = `Score : ${score}/${current}`;
   document.getElementById('qCategory').textContent = q.cat;
   document.getElementById('progressFill').style.width = `${(current / sessionQuestions.length) * 100}%`;
   document.getElementById('qText').textContent = q.q;
 
   const container = document.getElementById('optionsContainer');
   container.innerHTML = '';
-  document.getElementById('feedbackBox').style.display = 'none';
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display = 'none';
+  fb.className = 'feedback';
   document.getElementById('nextBtn').classList.add('hidden');
 
   q.opts.forEach((opt, idx) => {
     const btn = document.createElement('button');
     btn.className = 'opt-btn';
-    btn.textContent = opt;
+    btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
     btn.onclick = () => selectAnswer(idx, btn);
     container.appendChild(btn);
   });
@@ -1080,20 +3950,26 @@ function selectAnswer(idx, clickedBtn) {
   const buttons = document.querySelectorAll('.opt-btn');
   buttons.forEach(b => b.disabled = true);
 
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display = 'block';
+
   if (idx === q.ans) {
     clickedBtn.classList.add('correct');
     score++;
+    fb.className = 'feedback correct';
+    fb.innerHTML = `<strong>Bonne réponse !</strong> ${q.exp}${getContextualLink(q)}`;
   } else {
     clickedBtn.classList.add('wrong');
     buttons[q.ans].classList.add('correct');
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `<strong>Erreur :</strong> la bonne réponse était la <em>${String.fromCharCode(65 + q.ans)}</em>.<br>${q.exp}${getContextualLink(q)}`;
   }
+  if (isDailyMode) markDailyCompleted();
 
-  const fb = document.getElementById('feedbackBox');
-  fb.textContent = q.exp;
-  fb.style.display = 'block';
+  document.getElementById('liveScore').textContent = `Score : ${score}/${current + 1}`;
 
   const nextBtn = document.getElementById('nextBtn');
-  nextBtn.textContent = current === sessionQuestions.length - 1 ? 'Voir mon résultat' : 'Question suivante →';
+  nextBtn.textContent = current === sessionQuestions.length - 1 ? 'Voir ma note /20' : 'Question suivante →';
   nextBtn.classList.remove('hidden');
 }
 
@@ -1107,17 +3983,149 @@ function nextQuestion() {
 }
 
 function showResult() {
+  document.getElementById('progressFill').style.width = '100%';
   document.getElementById('quizScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.remove('hidden');
-  const total = sessionQuestions.length;
-  document.getElementById('finalScore').textContent = `${score}/${total}`;
 
-  const ratio = score / total;
-  let msg = "Bon début ! Continuez à réviser avec nos fiches.";
-  if (ratio >= 0.8) msg = "Excellent niveau ! Vous maîtrisez la technologie professionnelle.";
-  else if (ratio >= 0.6) msg = "Très bien ! Encore quelques points techno à consolider.";
+  const total = sessionQuestions.length;
+  const noteSur20 = Math.round((score / total) * 20 * 10) / 10;
+  lastNoteText = `${noteSur20}/20`;
+  document.getElementById('finalNote').textContent = `${noteSur20} / 20`;
+  document.getElementById('finalRaw').textContent = `${score} bonne${score > 1 ? 's' : ''} sur ${total}`;
+
+  let msg = "Des lacunes théoriques importantes. Poursuivez l'entraînement et révisez les fiches matières premières.";
+  if (noteSur20 >= 18) msg = "Excellente maîtrise ! Niveau mention très bien pour vos examens.";
+  else if (noteSur20 >= 14) msg = "Très bon score ! Les bases fondamentales du laboratoire sont solides.";
+  else if (noteSur20 >= 10) msg = "Niveau moyen. Quelques révisions ciblées sont recommandées avant les épreuves.";
   document.getElementById('resultMsg').textContent = msg;
+  drawScoreCard(noteSur20, score, total, isDailyMode ? "Défi du jour" : selectedTheme);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+function drawScoreCard(noteSur20, rawScore, total, themeLabel) {
+  const canvas = document.getElementById('scoreCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#3E2723');
+  grad.addColorStop(1, '#5D4037');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Gold border
+  ctx.strokeStyle = '#C88A3E';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(22, 22, W - 44, H - 44);
+
+  // Header
+  ctx.fillStyle = '#E6C79C';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ATELIER CHEF JAKO', W / 2, 95);
+
+  ctx.fillStyle = '#FFFBF5';
+  ctx.font = 'bold 42px sans-serif';
+  ctx.fillText('QUIZ TECHNO PRO', W / 2, 150);
+
+  // Score circle
+  ctx.beginPath();
+  ctx.arc(W / 2, 345, 130, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFBF5';
+  ctx.fill();
+  ctx.lineWidth = 12;
+  ctx.strokeStyle = '#C88A3E';
+  ctx.stroke();
+
+  // Score text
+  ctx.fillStyle = '#3E2723';
+  ctx.font = 'bold 74px sans-serif';
+  ctx.fillText(`${noteSur20}/20`, W / 2, 362);
+
+  ctx.fillStyle = '#6D5D57';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(`${rawScore} / ${total} bonnes réponses`, W / 2, 412);
+
+  // Theme & Streak
+  const streak = parseInt(localStorage.getItem('cj_daily_streak') || '0', 10);
+  ctx.fillStyle = '#F8D9A8';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(`Thème : ${themeLabel}`, W / 2, 540);
+  if (streak > 0) {
+    ctx.fillStyle = '#FFFBF5';
+    ctx.font = '24px sans-serif';
+    ctx.fillText(`🔥 Série Défi du jour : ${streak} jour${streak > 1 ? 's' : ''}`, W / 2, 585);
+  }
+
+  // Footer
+  ctx.fillStyle = '#E6C79C';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('Testez votre niveau sur chefjako.fr', W / 2, 655);
+}
+
+function shareScoreCard() {
+  const canvas = document.getElementById('scoreCanvas');
+  const msg = `J'ai obtenu ${lastNoteText} au Quiz Techno d'Atelier Chef Jako ! Peux-tu faire mieux ?`;
+  if (!canvas) { openShare(msg); return; }
+
+  canvas.toBlob(async (blob) => {
+    const file = new File([blob], 'score-quiz-chef-jako.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: 'Mon score – Quiz Techno Chef Jako',
+          text: msg,
+          url: APP_URL,
+          files: [file]
+        });
+        return;
+      } catch (e) {}
+    }
+    // Fallback: download image + open share modal
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'score-quiz-chef-jako.png';
+    a.click();
+    openShare(msg);
+  }, 'image/png');
+}
+
+// Init Daily Challenge UI on load
+refreshDailyUI();
+// --- NOTIFICATIONS PUSH ONESIGNAL ---
+function updateNotifButton() {
+  const btn = document.getElementById('notifBtn');
+  if (!btn) return;
+  if ('Notification' in window && Notification.permission === 'granted') {
+    btn.textContent = '✅ Rappel du Défi du jour activé';
+    btn.classList.add('active');
+  }
+}
+
+function enableNotifications() {
+  const btn = document.getElementById('notifBtn');
+  if (!('Notification' in window)) {
+    alert("Les notifications ne sont pas disponibles sur ce navigateur. Sur iPhone, installez d'abord l'appli sur votre écran d'accueil.");
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    updateNotifButton();
+    return;
+  }
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.Notifications.requestPermission();
+      updateNotifButton();
+    } catch (e) {
+      alert("Impossible d'activer les notifications. Vérifiez les paramètres de votre navigateur.");
+    }
+  });
+}
+
+updateNotifButton();
 </script>
 </body>
 </html>

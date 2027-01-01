@@ -1,7 +1,7 @@
 {
   "name": "Quiz Techno - Atelier Chef Jako",
   "short_name": "Quiz Techno",
-  "description": "Quiz de révision en Technologie : Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie et HACCP par Atelier Chef Jako (chefjako.fr)",
+  "description": "Quiz de révision en Technologie (250 questions) : Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie et HACCP par Atelier Chef Jako (chefjako.fr)",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFFBF5",
