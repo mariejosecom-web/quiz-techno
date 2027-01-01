@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Quiz Techno | Atelier Chef Jako</title>
   <meta name="description" content="Révisez la technologie (250 questions) : Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie et HACCP avec l'application Atelier Chef Jako." />
-  <meta name="theme-color" content="#3E2723" />
+  <meta name="theme-color" content="#25076B" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
@@ -23,253 +24,508 @@
   </script>
   <style>
     :root {
-      --bg: #FFFBF5;
+      --k-purple: #46178F;
+      --k-purple-dark: #25076B;
+      --k-purple-light: #6A2FD0;
+      --k-red: #E21B3C;
+      --k-red-dark: #B0142E;
+      --k-blue: #1368CE;
+      --k-blue-dark: #0E4FA0;
+      --k-yellow: #D89E00;
+      --k-yellow-dark: #A67900;
+      --k-green: #26890C;
+      --k-green-dark: #1B6608;
       --card: #FFFFFF;
-      --primary: #3E2723;
-      --primary-light: #5D4037;
-      --accent: #C88A3E;
-      --accent-dark: #A66E28;
-      --text: #2C1E1A;
-      --muted: #6D5D57;
-      --ok: #166534;
-      --ok-bg: #F0FDF4;
-      --ok-border: #16A34A;
-      --ko: #991B1B;
-      --ko-bg: #FEF2F2;
-      --ko-border: #DC2626;
-      --border: #EFE5D8;
+      --text: #1F1F2E;
+      --muted: #5A5A72;
+      --border: #E5E0F2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--k-purple);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.08) 0%, transparent 26%),
+        radial-gradient(circle at 88% 72%, rgba(255,255,255,0.07) 0%, transparent 30%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
+    }
+    .welcome-strip {
+      background: linear-gradient(90deg, var(--k-red), #FF3355);
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 12px;
+      letter-spacing: 0.3px;
+      line-height: 1.3;
+    }
+    .welcome-strip span {
+      font-weight: 600;
+      opacity: 0.95;
     }
     header {
-      background: var(--primary);
-      color: #FFFBF5;
-      padding: 15px 18px;
+      background: var(--k-purple-dark);
+      color: #FFFFFF;
+      padding: 14px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
     }
     .brand { display: flex; flex-direction: column; }
-    .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; }
-    .brand-sub { font-size: 0.72rem; color: #E6C79C; }
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #D6C3FF;
+      font-weight: 700;
+    }
     .site-link {
-      color: #FFFBF5;
+      color: #FFFFFF;
       text-decoration: none;
       font-size: 0.78rem;
-      font-weight: 700;
-      background: rgba(200,138,62,0.25);
-      border: 1px solid var(--accent);
-      padding: 6px 10px;
-      border-radius: 20px;
+      font-weight: 800;
+      background: var(--k-blue);
+      border-bottom: 3px solid var(--k-blue-dark);
+      padding: 7px 12px;
+      border-radius: 8px;
     }
     main {
-      max-width: 640px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 16px;
     }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 4px 16px rgba(62,39,35,0.06);
-      margin-bottom: 16px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.18), 0 12px 24px rgba(0,0,0,0.22);
+      margin-bottom: 18px;
     }
     .badge {
       display: inline-block;
-      background: #F6EAD8;
-      color: var(--primary);
+      background: #EDE5FF;
+      color: var(--k-purple);
       font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
+      font-weight: 800;
+      padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
-    h1 { font-size: 1.35rem; margin-bottom: 8px; color: var(--primary); }
-    h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--primary); line-height: 1.38; }
-    p { line-height: 1.5; color: var(--muted); font-size: 0.92rem; }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: var(--k-purple-dark);
+    }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text);
+      line-height: 1.38;
+    }
+    p {
+      line-height: 1.5;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
     .theme-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--k-purple-dark);
       margin: 14px 0 8px;
       display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .chip {
-      background: #FFFBF5;
-      border: 1.5px solid var(--border);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 999px;
+      background: #F4F1FA;
+      border: 2px solid #DCD3F2;
+      color: var(--k-purple-dark);
+      padding: 7px 12px;
+      border-radius: 10px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.12s;
     }
     .chip.active {
-      background: var(--primary);
-      color: #FFF;
-      border-color: var(--primary);
+      background: var(--k-purple);
+      color: #FFFFFF;
+      border-color: var(--k-purple-dark);
+      box-shadow: 0 3px 0 var(--k-purple-dark);
+      transform: translateY(-1px);
     }
+    /* 3D Kahoot-style buttons */
     .btn {
       display: inline-block;
       width: 100%;
       text-align: center;
-      background: var(--primary);
-      color: #FFF;
+      background: var(--k-blue);
+      color: #FFFFFF;
       border: none;
-      border-radius: 12px;
+      border-bottom: 4px solid var(--k-blue-dark);
+      border-radius: 10px;
       padding: 13px 16px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.96rem;
+      font-weight: 800;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.1s, background 0.2s;
+      transition: transform 0.08s, filter 0.15s;
       margin-top: 10px;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-accent { background: var(--accent); color: #FFF; }
-    .btn-outline {
-      background: transparent;
-      color: var(--primary);
-      border: 2px solid var(--primary);
+    .btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
     }
+    .btn-green {
+      background: var(--k-green);
+      border-bottom-color: var(--k-green-dark);
+    }
+    .btn-accent {
+      background: var(--k-yellow);
+      border-bottom-color: var(--k-yellow-dark);
+      color: #FFFFFF;
+    }
+    .btn-red {
+      background: var(--k-red);
+      border-bottom-color: var(--k-red-dark);
+    }
+    .btn-outline {
+      background: #F4F1FA;
+      color: var(--k-purple-dark);
+      border: 2px solid var(--k-purple);
+      border-bottom: 4px solid var(--k-purple-dark);
+    }
+
+    /* Banners */
     .install-banner {
-      background: linear-gradient(135deg, #3E2723, #5D4037);
-      color: #FFFBF5;
+      background: var(--k-purple-dark);
+      color: #FFFFFF;
+      border: 2px solid rgba(255,255,255,0.2);
       border-radius: 14px;
       padding: 13px 15px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    .install-banner p { color: #F5E6D3; font-size: 0.82rem; }
+    .install-banner p { color: #D6C3FF; font-size: 0.82rem; }
     .install-btn {
-      background: var(--accent);
-      color: #FFF;
+      background: var(--k-green);
       border: none;
+      border-bottom: 3px solid var(--k-green-dark);
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .share-bar {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.16);
+    }
+    .share-bar strong { color: var(--k-purple-dark); font-size: 0.92rem; display: block; font-weight: 800; }
+    .share-bar p { color: var(--muted); font-size: 0.78rem; margin: 0; }
+    .share-btn-main {
+      background: var(--k-purple);
+      color: #FFFFFF;
+      border: none;
+      border-bottom: 3px solid var(--k-purple-dark);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Défi du jour */
+    .daily-card {
+      background: linear-gradient(135deg, #25076B, #3C118F);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      border: 2px solid var(--k-yellow);
+      box-shadow: 0 6px 0 rgba(0,0,0,0.22);
+    }
+    .daily-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .daily-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #FFD659;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .streak-pill {
+      background: var(--k-red);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .daily-card p {
+      color: #EAE2FF;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .daily-btn {
+      background: var(--k-yellow);
+      color: #FFFFFF;
+      border: none;
+      border-bottom: 4px solid var(--k-yellow-dark);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    .daily-btn.done {
+      background: var(--k-green);
+      border-bottom-color: var(--k-green-dark);
+    }
+    .notif-btn {
+      background: rgba(255,255,255,0.14);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255,255,255,0.35);
       border-radius: 10px;
       padding: 9px 12px;
       font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
-      white-space: nowrap;
+      width: 100%;
+      margin-top: 8px;
     }
+    .notif-btn.active {
+      background: rgba(38,137,12,0.45);
+      border-color: #7CE85E;
+    }
+
+    /* Quiz screen Kahoot style */
     .progress-wrap {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
-      color: var(--muted);
+      font-size: 0.82rem;
+      color: var(--k-purple-dark);
       margin-bottom: 8px;
-      font-weight: 700;
+      font-weight: 800;
     }
     .progress-bar {
       width: 100%;
-      height: 8px;
-      background: #EFE5D8;
+      height: 10px;
+      background: #E8E0F7;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 14px;
     }
     .progress-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--k-blue), var(--k-green));
       width: 0%;
       transition: width 0.3s ease;
     }
     .q-cat-pill {
       display: inline-block;
-      background: var(--primary);
-      color: #FFF;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 9px;
+      background: var(--k-purple);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
       border-radius: 6px;
       text-transform: uppercase;
       margin-bottom: 10px;
+      letter-spacing: 0.4px;
     }
-    .options { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .q-box {
+      background: #F8F6FC;
+      border: 2px solid #E5DDF5;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .q-box h2 {
+      margin-bottom: 0;
+      font-size: 1.12rem;
+      color: var(--k-purple-dark);
+    }
+
+    /* 4 Kahoot Colored Answer Tiles */
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (min-width: 540px) {
+      .options {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
     .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-align: left;
-      background: #FFFBF5;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 14px;
       font-size: 0.92rem;
-      color: var(--text);
-      font-weight: 600;
+      color: #FFFFFF;
+      font-weight: 800;
       cursor: pointer;
-      line-height: 1.35;
-      transition: border-color 0.2s, background 0.2s;
+      line-height: 1.32;
+      transition: transform 0.08s, opacity 0.2s, filter 0.2s;
+      position: relative;
     }
-    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
-    .opt-btn.correct { background: #DCFCE7; border-color: var(--ok-border); color: var(--ok); }
-    .opt-btn.wrong { background: #FEE2E2; border-color: var(--ko-border); color: var(--ko); }
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .opt-btn.tile-0 { background: var(--k-red); border-bottom: 5px solid var(--k-red-dark); }
+    .opt-btn.tile-1 { background: var(--k-blue); border-bottom: 5px solid var(--k-blue-dark); }
+    .opt-btn.tile-2 { background: var(--k-yellow); border-bottom: 5px solid var(--k-yellow-dark); }
+    .opt-btn.tile-3 { background: var(--k-green); border-bottom: 5px solid var(--k-green-dark); }
+
+    .opt-shape {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .opt-text {
+      flex: 1;
+    }
+    .opt-btn.dimmed {
+      opacity: 0.32;
+      filter: grayscale(25%);
+    }
+    .opt-btn.is-correct {
+      opacity: 1 !important;
+      filter: none !important;
+      box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 7px var(--k-green);
+    }
+    .opt-btn.is-wrong {
+      opacity: 0.92 !important;
+      box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 7px var(--k-red);
+    }
+
     .feedback {
-      margin-top: 14px;
-      padding: 12px 14px;
+      margin-top: 16px;
+      padding: 14px 16px;
       border-radius: 12px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       line-height: 1.45;
       display: none;
+      color: #FFFFFF;
+      font-weight: 600;
     }
     .feedback.correct {
-      background: var(--ok-bg);
-      border: 1px solid #BBF7D0;
-      border-left: 4px solid var(--ok-border);
-      color: var(--ok);
+      background: var(--k-green);
+      border-bottom: 4px solid var(--k-green-dark);
     }
     .feedback.wrong {
-      background: var(--ko-bg);
-      border: 1px solid #FECACA;
-      border-left: 4px solid var(--ko-border);
-      color: var(--ko);
+      background: var(--k-red);
+      border-bottom: 4px solid var(--k-red-dark);
     }
+    .ctx-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 11px;
+      background: #FFFFFF;
+      border-radius: 8px;
+      color: var(--k-purple-dark);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    /* Result screen */
     .score-circle {
-      width: 124px;
-      height: 124px;
+      width: 132px;
+      height: 132px;
       border-radius: 50%;
-      background: #F6EAD8;
-      border: 4px solid var(--accent);
+      background: var(--k-purple);
+      border: 6px solid var(--k-yellow);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 12px auto 14px;
+      margin: 10px auto 14px;
+      box-shadow: 0 6px 16px rgba(70,23,143,0.28);
     }
-    .score-num { font-size: 1.85rem; font-weight: 800; color: var(--primary); }
-    .score-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .score-num { font-size: 1.9rem; font-weight: 900; color: #FFFFFF; }
+    .score-lbl { font-size: 0.74rem; color: #FFD659; font-weight: 800; margin-top: 2px; }
+    .score-card-wrap {
+      margin: 14px 0;
+      text-align: center;
+    }
+    #scoreCanvas {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      border: 3px solid var(--k-purple);
+      display: block;
+      margin: 0 auto 10px;
+    }
     .promo-box {
-      background: linear-gradient(135deg, #FFF7EB, #F8E8D0);
-      border: 2px solid var(--accent);
-      border-radius: 16px;
-      padding: 18px;
+      background: #F4F1FA;
+      border: 2px solid var(--k-purple);
+      border-radius: 14px;
+      padding: 16px;
       margin-top: 16px;
     }
-    .promo-box h3 { color: var(--primary); font-size: 1.02rem; margin-bottom: 6px; }
-    .promo-box p { font-size: 0.87rem; color: var(--text); margin-bottom: 8px; }
+    .promo-box h3 { color: var(--k-purple-dark); font-size: 1.02rem; font-weight: 900; margin-bottom: 6px; }
+    .promo-box p { font-size: 0.86rem; color: var(--text); margin-bottom: 8px; }
+
     .book-banner {
-      background: #FFFBF5;
-      border: 1.5px solid #EBD7BC;
+      background: #FFFFFF;
       border-radius: 14px;
       padding: 14px 16px;
       margin-top: 14px;
@@ -278,97 +534,76 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.16);
     }
     .book-banner-text {
       font-size: 0.84rem;
-      color: #4A3B2C;
+      color: var(--text);
       flex: 1;
       min-width: 180px;
       line-height: 1.4;
     }
-    .book-banner-text strong { color: var(--accent-dark); }
+    .book-banner-text strong { color: var(--k-purple); }
     .btn-amazon {
-      background: var(--accent);
-      color: #FFF;
+      background: var(--k-yellow);
+      border-bottom: 3px solid var(--k-yellow-dark);
+      color: #FFFFFF;
       text-decoration: none;
       padding: 9px 14px;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
       display: inline-block;
     }
     .footer-meta {
       text-align: center;
       font-size: 0.74rem;
-      color: var(--muted);
+      color: #D6C3FF;
       margin-top: 18px;
+      font-weight: 600;
     }
+    .footer-meta strong { color: #FFFFFF; }
+
+    /* Bottom nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #FFFFFF;
-      border-top: 1px solid var(--border);
+      background: var(--k-purple-dark);
+      border-top: 2px solid rgba(255,255,255,0.12);
       display: flex;
       justify-content: space-around;
       padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 30;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.22);
     }
     .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-decoration: none;
-      color: var(--muted);
+      color: #C7B3F2;
       font-size: 0.7rem;
-      font-weight: 700;
+      font-weight: 800;
       gap: 3px;
-      padding: 4px 8px;
+      padding: 5px 10px;
       border-radius: 10px;
     }
-    .nav-item.active { color: var(--primary); background: #F6EAD8; }
+    .nav-item.active { color: #FFFFFF; background: var(--k-purple-light); }
     .nav-icon { font-size: 1.15rem; }
+
     .hidden { display: none !important; }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      position: fixed; inset: 0; background: rgba(15,4,42,0.72);
       display: flex; align-items: center; justify-content: center;
       padding: 16px; z-index: 50;
     }
     .modal-card {
-      background: #FFF; border-radius: 16px; padding: 20px; max-width: 380px; width: 100%;
+      background: #FFFFFF; border-radius: 16px; padding: 20px; max-width: 380px; width: 100%;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
     }
-
-    .share-bar {
-      background: linear-gradient(135deg, #FBF2E3, #F5E1C2);
-      border: 1.5px solid var(--accent);
-      border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .share-bar strong { color: var(--primary); font-size: 0.92rem; display: block; }
-    .share-bar p { color: var(--muted); font-size: 0.8rem; margin: 0; }
-    .share-btn-main {
-      background: var(--primary);
-      color: #FFF;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .share-btn-main:active { transform: scale(0.97); }
     .share-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -383,9 +618,9 @@
       padding: 11px 10px;
       border-radius: 10px;
       text-decoration: none;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.85rem;
-      color: #FFF;
+      color: #FFFFFF;
       border: none;
       cursor: pointer;
     }
@@ -393,131 +628,318 @@
     .sn-fb { background: #1877F2; }
     .sn-x { background: #111111; }
     .sn-li { background: #0A66C2; }
-    .sn-mail { background: #5D4037; }
-    .sn-copy { background: var(--accent); }
+    .sn-mail { background: var(--k-purple); }
+    .sn-copy { background: var(--k-yellow); }
     .copy-ok {
       text-align: center;
       font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--ok);
+      font-weight: 800;
+      color: var(--k-green);
       margin-top: 6px;
       display: none;
     }
 
-    .welcome-strip {
-      background: linear-gradient(90deg, #C88A3E, #B5782F);
-      color: #FFFBF5;
-      text-align: center;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      letter-spacing: 0.2px;
-      line-height: 1.3;
+    /* Chrono circulaire 20s façon Kahoot */
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 14px;
     }
-    .welcome-strip span {
-      opacity: 0.95;
-      font-weight: 500;
+    .timer-ring-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-svg {
+      width: 78px;
+      height: 78px;
+      transform: rotate(-90deg);
+    }
+    .timer-bg {
+      fill: none;
+      stroke: #E8E0F7;
+      stroke-width: 7;
+    }
+    .timer-fg {
+      fill: none;
+      stroke: var(--k-green);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 213.63;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.95s linear, stroke 0.3s ease;
+    }
+    .timer-text {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+    .timer-num {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--k-purple-dark);
+    }
+    .timer-unit {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .timer-ring-box.warn .timer-fg { stroke: var(--k-yellow); }
+    .timer-ring-box.danger .timer-fg { stroke: var(--k-red); }
+    .timer-ring-box.danger .timer-num { color: var(--k-red); }
+    .timer-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
-    .daily-card {
-      background: linear-gradient(135deg, #3E2723, #4E342E);
-      color: #FFFBF5;
+    /* Bouton son dans le header */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sound-btn {
+      background: rgba(255,255,255,0.14);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      border-radius: 8px;
+      width: 36px;
+      height: 34px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .sound-btn.muted {
+      opacity: 0.6;
+      background: rgba(0,0,0,0.25);
+    }
+
+    /* Encart QR Code cliquable Recette PDF */
+    .qr-recipe-box {
+      background: #FFFFFF;
+      border: 2px dashed var(--k-purple);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      text-align: left;
+    }
+    .qr-click-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      background: #F8F6FC;
+      border: 2px solid var(--k-purple);
+      border-radius: 12px;
+      padding: 8px;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+    .qr-click-wrap:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(70,23,143,0.22);
+    }
+    .qr-click-wrap img {
+      width: 112px;
+      height: 112px;
+      display: block;
+      border-radius: 6px;
+    }
+    .qr-click-caption {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--k-purple-dark);
+      margin-top: 5px;
+      text-transform: uppercase;
+    }
+    .qr-recipe-info {
+      flex: 1;
+      min-width: 190px;
+    }
+    .qr-recipe-info h4 {
+      color: var(--k-purple-dark);
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+    .qr-recipe-info p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .qr-btn-mini {
+      display: inline-block;
+      background: var(--k-purple);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-bottom: 3px solid var(--k-purple-dark);
+    }
+
+    .qr-status {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--k-green);
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    /* Carte Parrainage 2 Paliers (5 amis = 19,90 € / 15 amis = Offert) */
+    .ref-card {
+      background: linear-gradient(135deg, #FFFDF7, #F6F0FF);
+      border: 2px solid var(--k-purple);
       border-radius: 16px;
       padding: 16px 18px;
       margin-bottom: 16px;
-      border: 1.5px solid var(--accent);
-      box-shadow: 0 4px 14px rgba(62,39,35,0.12);
+      box-shadow: 0 6px 0 rgba(0,0,0,0.18);
     }
-    .daily-top {
+    .ref-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
       gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
     }
-    .daily-title {
-      font-size: 0.95rem;
+    .ref-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--k-purple-dark);
+    }
+    .ref-pill {
+      background: var(--k-purple);
+      color: #FFD659;
+      font-size: 0.76rem;
       font-weight: 800;
-      color: #F8D9A8;
-    }
-    .streak-pill {
-      background: rgba(200,138,62,0.28);
-      border: 1px solid var(--accent);
-      color: #FFFBF5;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
-    .daily-card p {
-      color: #F5E6D3;
-      font-size: 0.84rem;
-      margin-bottom: 10px;
+    .ref-tiers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 6px;
     }
-    .daily-btn {
-      background: var(--accent);
-      color: #FFF;
-      border: none;
+    .ref-tier {
+      background: #FFFFFF;
+      border: 1.5px solid #DCD3F2;
       border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.3;
     }
-    .daily-btn.done {
-      background: #2E7D32;
-    }
-    .ctx-link {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 6px 10px;
-      background: #FFF7EB;
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      color: var(--primary);
-      text-decoration: none;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .score-card-wrap {
-      margin: 14px 0;
-      text-align: center;
-    }
-    #scoreCanvas {
-      width: 100%;
-      max-width: 340px;
-      height: auto;
-      border-radius: 14px;
-      box-shadow: 0 6px 18px rgba(62,39,35,0.18);
-      border: 2px solid var(--accent);
+    .ref-tier strong {
       display: block;
-      margin: 0 auto 10px;
+      color: var(--k-purple-dark);
+      font-size: 0.78rem;
+      margin-bottom: 2px;
     }
-
-    .notif-btn {
-      background: rgba(255,251,245,0.14);
-      color: #FFFBF5;
-      border: 1px solid #E6C79C;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
+    .ref-tier.unlocked {
+      background: #E8F8E5;
+      border-color: var(--k-green);
+      color: #166534;
+    }
+    .ref-tier.unlocked strong {
+      color: var(--k-green-dark);
+    }
+    .ref-bar-wrap {
+      position: relative;
+      margin: 8px 0 10px;
+    }
+    .ref-bar-bg {
       width: 100%;
-      margin-top: 8px;
+      height: 12px;
+      background: #E2D9F3;
+      border-radius: 999px;
+      overflow: hidden;
     }
-    .notif-btn.active {
-      background: rgba(46,125,50,0.35);
-      border-color: #81C784;
+    .ref-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--k-yellow), var(--k-green));
+      transition: width 0.4s ease;
+    }
+    .ref-bar-mark {
+      position: absolute;
+      left: 33.33%;
+      top: -2px;
+      width: 3px;
+      height: 16px;
+      background: var(--k-purple-dark);
+      border-radius: 2px;
+    }
+    .ref-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .ref-actions .btn {
+      margin-top: 0;
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+    .ref-tier1-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #FFF8E1;
+      border: 2px solid var(--k-yellow);
+      border-radius: 12px;
+    }
+    .ref-claim-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #E8F8E5;
+      border: 2px solid var(--k-green);
+      border-radius: 12px;
+    }
+    .ref-claim-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #C5E8BE;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin: 8px 0;
+      font-family: inherit;
+    }
+    .ref-msg {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--k-purple);
+      margin-top: 8px;
+      min-height: 16px;
     }
   </style>
 </head>
 <body>
 
 <div class="welcome-strip">
-  👋 Bienvenue sur Quiz Techno <span>• Révisez gratuitement avec Atelier Chef Jako</span>
+  🎮 Quiz Techno Pro <span>• Révisez en mode jeu avec Atelier Chef Jako</span>
 </div>
 
 <header>
@@ -525,7 +947,10 @@
     <span class="brand-title">Atelier Chef Jako</span>
     <span class="brand-sub">Quiz Techno • 250 Questions Pro</span>
   </div>
-  <a class="site-link" href="https://www.chefjako.fr" target="_blank" rel="noopener">chefjako.fr ↗</a>
+  <div class="header-actions">
+    <button id="soundToggleBtn" class="sound-btn" onclick="toggleSound()" title="Activer / couper les effets sonores" aria-label="Effets sonores">🔊</button>
+    <a class="site-link" href="https://www.chefjako.fr" target="_blank" rel="noopener">chefjako.fr ↗</a>
+  </div>
 </header>
 
 <main>
@@ -533,7 +958,7 @@
   <div id="installBanner" class="install-banner">
     <div>
       <strong>Installer l'appli gratuite</strong>
-      <p>Révisez hors ligne depuis votre écran d'accueil.</p>
+      <p>Jouez et révisez hors ligne depuis votre écran d'accueil.</p>
     </div>
     <button id="installBtn" class="install-btn">📲 Installer</button>
   </div>
@@ -541,8 +966,8 @@
   <!-- Barre de partage visible -->
   <div class="share-bar">
     <div>
-      <strong>Partagez le Quiz Techno</strong>
-      <p>Aidez vos collègues, élèves ou amis à réviser !</p>
+      <strong>Défiez vos collègues &amp; amis !</strong>
+      <p>Partagez le Quiz Techno en 1 clic.</p>
     </div>
     <button class="share-btn-main" onclick="openShare()">📤 Partager</button>
   </div>
@@ -553,23 +978,73 @@
       <span class="daily-title">🔥 Défi du jour</span>
       <span id="streakBadge" class="streak-pill">Série : 0 jour</span>
     </div>
-    <p id="dailyDesc">1 question bonus chaque jour pour garder les réflexes pro.</p>
+    <p id="dailyDesc">3 questions bonus chaque jour pour garder les réflexes pro.</p>
     <button id="dailyBtn" class="daily-btn" onclick="startDailyChallenge()">Relever le défi du jour →</button>
     <button id="notifBtn" class="notif-btn" onclick="enableNotifications()">🔔 Activer le rappel du Défi du jour</button>
+  </section>
+
+  <!-- PARRAINAGE 2 PALIERS PASS ABONNÉ -->
+  <section id="refCard" class="ref-card">
+    <div class="ref-top">
+      <span class="ref-title">🎁 Gagnez votre Pass Abonné !</span>
+      <span id="refCountPill" class="ref-pill">0 / 15 amis actifs</span>
+    </div>
+    <p style="font-size:0.83rem;">Partagez votre lien unique : chaque ami qui termine 1 quiz fait avancer votre jauge.</p>
+    <div class="ref-tiers">
+      <div id="refTier1Badge" class="ref-tier">
+        <strong>🎯 Palier 1 • 5 amis</strong>
+        -10 € sur le Pass (<strong>19,90 €</strong> au lieu de 29,90 €)
+      </div>
+      <div id="refTier2Badge" class="ref-tier">
+        <strong>🏆 Palier 2 • 15 amis</strong>
+        Pass Abonné <strong>100 % OFFERT</strong>
+      </div>
+    </div>
+    <div class="ref-bar-wrap" title="Repère à 5 amis (Palier 1)">
+      <div class="ref-bar-bg"><div id="refBarFill" class="ref-bar-fill"></div></div>
+      <div class="ref-bar-mark"></div>
+    </div>
+    <div class="ref-actions">
+      <button type="button" class="btn btn-green" onclick="shareReferralLink()">📤 Inviter un ami</button>
+      <button type="button" class="btn btn-outline" onclick="copyReferralLink()">📋 Copier mon lien</button>
+    </div>
+    <div id="refTier1Box" class="ref-tier1-box hidden">
+      <strong style="color:#8A5A00; font-size:0.88rem; display:block; margin-bottom:4px;">🎉 Palier 1 débloqué (-10 € sur le Pass) !</strong>
+      <p style="font-size:0.8rem; color:#4A3B2C; margin-bottom:6px;">Profitez dès maintenant du Pass 1 000 recettes à <strong>19,90 €</strong> au lieu de 29,90 € (ou continuez jusqu'à 15 amis pour l'avoir gratuit).</p>
+      <a class="btn btn-accent" href="https://www.paypal.com/ncp/payment/WV8GCN8FH8MF2" target="_blank" rel="noopener">💳 Débloquer mon Pass à 19,90 € →</a>
+    </div>
+    <div id="refClaimBox" class="ref-claim-box hidden">
+      <strong style="color:var(--k-green-dark); font-size:0.9rem;">🏆 Palier 2 atteint (15 amis) ! Réclamez votre Pass gratuit :</strong>
+      <input type="email" id="refEmailInput" placeholder="Votre adresse e-mail..." />
+      <button type="button" class="btn btn-green" onclick="claimReferralPass()">✅ Valider et recevoir mon Pass offert</button>
+    </div>
+    <div id="refMsg" class="ref-msg"></div>
   </section>
 
   <!-- ÉCRAN D'ACCUEIL -->
   <section id="homeScreen" class="card">
     <span class="badge">Quiz Techno • 250 Questions</span>
-    <h1>Révisez la Technologie Pro</h1>
-    <p>Boulangerie, Farines, Pâtisserie, Chocolaterie, Confiserie, Glacerie &amp; HACCP : entraînez-vous avec note sur 20 et explications immédiates.</p>
+    <h1>Prêt à tester ton niveau ?</h1>
+    <p>Boulangerie, Farines, Pâtisserie, Chocolaterie, Confiserie, Glacerie &amp; HACCP : réponds vite, obtiens ta note /20 et débloque les explications pro !</p>
 
-    <span class="theme-label">Choisissez un thème :</span>
+    <span class="theme-label">Choisis ton thème :</span>
     <div id="themeChips" class="chips"></div>
 
-    <button class="btn" onclick="startQuiz(10)">⚡ Session Express (10 questions • Note /20)</button>
-    <button class="btn btn-accent" onclick="startQuiz(20)">🎯 Session Examen (20 questions)</button>
+    <button class="btn btn-green" onclick="startQuiz(10)">⚡ Session Express (10 questions • Note /20)</button>
+    <button class="btn btn-red" onclick="startQuiz(20)">🎯 Session Examen (20 questions)</button>
     <button class="btn btn-outline" onclick="startQuiz(0)">📚 Toutes les questions du thème</button>
+      <div class="qr-recipe-box">
+        <a class="qr-click-wrap" href="#recette-pdf" onclick="generateRandomRecipePDF(); return false;" title="Cliquer pour générer une nouvelle fiche recette PDF imprimable">
+          <img class="js-pdf-qr" src="" alt="QR Code Recette PDF aléatoire Atelier Chef Jako" />
+          <span class="qr-click-caption">👆 Cliquer ou scanner</span>
+        </a>
+        <div class="qr-recipe-info">
+          <h4>📄 Fiche recette PDF offerte (aléatoire)</h4>
+          <p>Cliquez ou scannez pour générer <strong>automatiquement une fiche PDF imprimable différente à chaque fois</strong> — aperçu concret du <strong>Pass Abonné (1 000 recettes)</strong>.</p>
+          <button type="button" class="qr-btn-mini" style="border:none; cursor:pointer;" onclick="generateRandomRecipePDF()">🎲 Générer une recette PDF</button>
+          <div class="qr-status js-pdf-status"></div>
+        </div>
+      </div>
   </section>
 
   <!-- ÉCRAN QUIZ -->
@@ -579,8 +1054,25 @@
       <span id="liveScore">Score : 0/0</span>
     </div>
     <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
-    <span id="qCategory" class="q-cat-pill">Boulangerie</span>
-    <h2 id="qText"></h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+      <span id="qCategory" class="q-cat-pill" style="margin-bottom:0;">Boulangerie</span>
+      <span class="timer-sub" style="margin-top:0;">⏱️ 20 sec / question</span>
+    </div>
+    <div class="timer-wrap">
+      <div id="timerRingBox" class="timer-ring-box">
+        <svg class="timer-svg" viewBox="0 0 78 78">
+          <circle class="timer-bg" cx="39" cy="39" r="34"></circle>
+          <circle id="timerFg" class="timer-fg" cx="39" cy="39" r="34"></circle>
+        </svg>
+        <div class="timer-text">
+          <span id="timerNum" class="timer-num">20</span>
+          <span class="timer-unit">sec</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-box">
+      <h2 id="qText"></h2>
+    </div>
     <div id="optionsContainer" class="options"></div>
     <div id="feedbackBox" class="feedback"></div>
     <button id="nextBtn" class="btn hidden" onclick="nextQuestion()">Question suivante →</button>
@@ -588,7 +1080,7 @@
 
   <!-- ÉCRAN RÉSULTATS + PROMO -->
   <section id="resultScreen" class="card hidden">
-    <span class="badge">Bilan de votre session</span>
+    <span class="badge">Podium &amp; Bilan</span>
     <div class="score-circle">
       <span id="finalNote" class="score-num">0 / 20</span>
       <span id="finalRaw" class="score-lbl">0 sur 10</span>
@@ -598,7 +1090,7 @@
       <canvas id="scoreCanvas" width="720" height="720"></canvas>
       <button class="btn btn-accent" onclick="shareScoreCard()">🖼️ Partager / Télécharger ma carte de score</button>
     </div>
-    <button class="btn" onclick="replaySame()">🔄 Nouvelle série aléatoire</button>
+    <button class="btn btn-green" onclick="replaySame()">🔄 Rejouer une série aléatoire</button>
     <button class="btn btn-outline" onclick="goHome()">📂 Changer de thème</button>
 
     <div class="promo-box">
@@ -606,10 +1098,22 @@
       <p>Testez <strong>15 fiches recettes gratuites</strong> (et accédez à près de 1 000 recettes pro avec le Pass abonné) + nos calculateurs de labo.</p>
       <a class="btn btn-accent" href="https://www.chefjako.fr" target="_blank" rel="noopener">🍰 Tester 15 recettes gratuites</a>
       <a class="btn" href="https://www.chefjako.fr/apprentissage-ressources/la-boite-a-outils-du-patissier" target="_blank" rel="noopener">🧰 La boîte à outils du pâtissier</a>
+      <div class="qr-recipe-box">
+        <a class="qr-click-wrap" href="#recette-pdf" onclick="generateRandomRecipePDF(); return false;" title="Cliquer pour générer une nouvelle fiche recette PDF imprimable">
+          <img class="js-pdf-qr" src="" alt="QR Code Recette PDF aléatoire Atelier Chef Jako" />
+          <span class="qr-click-caption">👆 Cliquer ou scanner</span>
+        </a>
+        <div class="qr-recipe-info">
+          <h4>📄 Fiche recette PDF offerte (aléatoire)</h4>
+          <p>Cliquez ou scannez pour générer <strong>automatiquement une fiche PDF imprimable différente à chaque fois</strong> — aperçu concret du <strong>Pass Abonné (1 000 recettes)</strong>.</p>
+          <button type="button" class="qr-btn-mini" style="border:none; cursor:pointer;" onclick="generateRandomRecipePDF()">🎲 Générer une recette PDF</button>
+          <div class="qr-status js-pdf-status"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ENCART LIVRES AMAZON (visible partout) -->
+  <!-- ENCART LIVRES AMAZON -->
   <div class="book-banner">
     <div class="book-banner-text">
       📖 <strong>Révisez vos épreuves avec méthode :</strong> retrouvez mes carnets de recettes d'examen et manuels techniques sur Amazon.
@@ -622,10 +1126,10 @@
   </div>
 </main>
 
-<!-- BARRE DE NAVIGATION FIXE (4 onglets) -->
+<!-- BARRE DE NAVIGATION FIXE -->
 <nav class="bottom-nav">
   <a href="#" class="nav-item active" onclick="goHome(); return false;">
-    <span class="nav-icon">📝</span>
+    <span class="nav-icon">🎮</span>
     <span>Quiz</span>
   </a>
   <a href="https://www.chefjako.fr" target="_blank" rel="noopener" class="nav-item">
@@ -667,6 +1171,17 @@
     </div>
     <div id="copyOk" class="copy-ok">✅ Lien copié dans le presse-papiers !</div>
     <button class="btn btn-outline" onclick="closeShareModal()">Fermer</button>
+  </div>
+</div>
+
+<!-- MODAL RAPPEL AUTO DÉFI DU JOUR -->
+<div id="notifModal" class="modal-bg hidden" onclick="dismissNotifModal()">
+  <div class="modal-card" onclick="event.stopPropagation()" style="text-align:center;">
+    <div style="font-size:2.4rem; margin-bottom:8px;">🔔🔥</div>
+    <h2 style="color:var(--k-purple-dark); margin-bottom:8px;">Ne ratez pas le prochain Défi !</h2>
+    <p style="margin-bottom:14px;">Activez le rappel gratuit pour recevoir vos <strong>3 nouvelles questions</strong> chaque jour et garder votre série active.</p>
+    <button class="btn btn-green" onclick="acceptNotifFromModal()">🔔 Oui, activer le rappel auto</button>
+    <button class="btn btn-outline" onclick="dismissNotifModal()">Plus tard</button>
   </div>
 </div>
 
@@ -3674,6 +4189,7 @@ const QUESTIONS = [
   }
 ];
 
+const SHAPES = ["▲", "◆", "●", "■"];
 const THEMES = ["Tous les thèmes", ...new Set(QUESTIONS.map(q => q.cat))];
 let selectedTheme = "Tous les thèmes";
 let lastLimit = 10;
@@ -3681,22 +4197,290 @@ let isDailyMode = false;
 let sessionQuestions = [];
 let current = 0;
 let score = 0;
+const QUESTION_TIME = 20;
+const TIMER_CIRC = 2 * Math.PI * 34; // ~213.63
+let timeLeft = QUESTION_TIME;
+let timerInterval = null;
 
 const AMAZON_STORE = "https://www.amazon.fr/stores/author/B0H2ZGW58G/allbooks";
+// --- BANQUE D'EXTRAITS PRO POUR GÉNÉRATION PDF ALÉATOIRE ---
+const SAMPLE_RECIPES = [{"title": "Crème Pâtissière Vanille", "cat": "Crèmes de base", "yield": "Env. 1,35 kg (base 1 L de lait)", "temp": "Ébullition 2 min • Stockage +4 °C (J+3 max)", "ingredients": [["Lait entier", "1 000 g"], ["Gousse de vanille Bourbon", "1 pièce"], ["Jaunes d'œufs", "200 g"], ["Sucre semoule", "200 g"], ["Poudre à crème (amidon de maïs)", "90 g"], ["Beurre doux (hors du feu)", "50 g"]], "steps": ["Fendre et gratter la gousse de vanille, la faire infuser dans le lait porté à ébullition.", "Blanchir les jaunes d'œufs avec le sucre, puis incorporer la poudre à crème sans excès.", "Verser la moitié du lait bouillant sur le mélange, homogénéiser puis reverser dans la casserole.", "Cuire à feu vif sans cesser de fouetter et maintenir l'ébullition 1 à 2 min pour pasteuriser et cuire l'amidon.", "Hors du feu, incorporer le beurre, débarrasser en plaque filmée au contact et refroidir vite (+63 °C → +10 °C en < 2 h)."], "tip": "L'ébullition complète détruit l'amylase des jaunes qui ferait retomber la crème en eau le lendemain."}, {"title": "Pâte à Choux Classique", "cat": "Pâtes de base", "yield": "Env. 40 choux ou 20 éclairs", "temp": "Cuisson 180 °C (ventilé) • 25 à 30 min", "ingredients": [["Eau", "125 g"], ["Lait entier", "125 g"], ["Beurre doux en dés", "100 g"], ["Sel fin", "5 g"], ["Sucre semoule", "5 g"], ["Farine T55 tamisée", "150 g"], ["Œufs entiers tempérés", "250 g (env. 5 pièces)"]], "steps": ["Porter à franche ébullition l'eau, le lait, le beurre, le sel et le sucre.", "Hors du feu, verser la farine en une seule fois et mélanger vivement à la spatule.", "Dessécher la panade sur feu moyen 1 à 2 min jusqu'à ce qu'elle se détache des parois et forme une fine pellicule au fond.", "Débarrasser en cuve, laisser tiédir légèrement puis incorporer les œufs battus petit à petit.", "Ajuster la consistance (la pâte doit former une 'crête de coq' souple sous la spatule), pocher et cuire sans ouvrir le four les 20 premières minutes."], "tip": "Ne jamais ajouter tous les œufs d'un coup : l'absorption varie selon le desséchage et la farine."}, {"title": "Pâte Sucrée Amande (Fonçage)", "cat": "Pâtes friables", "yield": "Env. 3 cercles à tarte Ø 20 cm", "temp": "Repos +4 °C (2 h) • Cuisson 165 °C (15-18 min)", "ingredients": [["Beurre doux pommade", "150 g"], ["Sucre glace tamisé", "95 g"], ["Poudre d'amande", "35 g"], ["Sel fin", "2 g"], ["Œuf entier tempéré", "55 g"], ["Farine T55", "250 g"]], "steps": ["Crémer le beurre pommade avec le sucre glace, le sel et la poudre d'amande sans incorporer d'air.", "Ajouter l'œuf tempéré et émulsionner brièvement.", "Incorporer la farine en une fois et mélanger juste assez pour amalgamer sans corser la pâte.", "Fraser une fois si nécessaire, aplatir en rectangle, filmer et bloquer au froid (+4 °C) au moins 2 h.", "Abaisser à 2,5 mm, foncer les cercles beurrés sans étirer la pâte, reposer 30 min au froid avant d'enfourner."], "tip": "Le sucre glace et le repos au froid évitent que les bords ne s'affaissent à la cuisson."}, {"title": "Crème Diplomate Vanille", "cat": "Crèmes composées", "yield": "Env. 1 kg de crème légère", "temp": "Stockage +4 °C • Utilisation immédiate au dressage", "ingredients": [["Lait entier", "500 g"], ["Jaunes d'œufs", "100 g"], ["Sucre semoule", "100 g"], ["Poudre à crème", "45 g"], ["Gélatine 200 Bloom (réhydratée)", "6 g (+ 30 g eau froide)"], ["Crème liquide 35 % MG bien froide", "350 g"]], "steps": ["Réaliser une crème pâtissière classique (lait, jaunes, sucre, poudre à crème) et cuire 2 min à ébullition.", "Hors du feu (vers 65-70 °C), incorporer la masse gélatine réhydratée et bien lisser.", "Filmer au contact et refroidir rapidement à +4 °C.", "Lisser la crème pâtissière froide au fouet (elle doit être souple et sans grumeaux).", "Monter la crème liquide 35 % en chantilly souple (bec d'oiseau) et l'incorporer délicatement en 2 fois à la maryse."], "tip": "Ne montez jamais la chantilly trop ferme, sinon la diplomate risque de grainer au mélange."}, {"title": "Ganache Montée Chocolat Noir 70 %", "cat": "Chocolaterie & Entremets", "yield": "Env. 850 g de ganache pochable", "temp": "Cristallisation +4 °C (12 h min)", "ingredients": [["Crème liquide 35 % MG (partie 1)", "200 g"], ["Sirop de glucose", "25 g"], ["Sucre inverti (trimoline)", "25 g"], ["Couverture chocolat noir 70 %", "200 g"], ["Crème liquide 35 % MG froide (partie 2)", "400 g"]], "steps": ["Hacher ou fondre partiellement le chocolat de couverture noir.", "Porter à ébullition la crème (partie 1) avec le glucose et le sucre inverti.", "Verser en 3 fois sur le chocolat en frictionnant au centre pour créer un noyau élastique et brillant.", "Ajouter la crème froide (partie 2), mixer au mixeur plongeant sans incorporer d'air, filmer au contact.", "Laisser cristalliser une nuit entière à +4 °C, puis foisonner au batteur à vitesse moyenne jusqu'à texture souple."], "tip": "Arrêtez le batteur dès que le fouet laisse des traces nettes : trop montée, une ganache noire tranche vite."}, {"title": "Crème Mousseline Praliné (Paris-Brest)", "cat": "Crèmes composées", "yield": "Env. 1,1 kg (pour 2 Paris-Brest 6 pers.)", "temp": "Température de montage : 20 à 24 °C", "ingredients": [["Lait entier", "500 g"], ["Jaunes d'œufs", "100 g"], ["Sucre semoule", "100 g"], ["Poudre à crème", "45 g"], ["Praliné noisette/amande 60 %", "180 g"], ["Beurre doux pommade (en 2 temps)", "250 g (100 g + 150 g)"]], "steps": ["Réaliser la crème pâtissière, incorporer hors du feu 100 g de beurre froid en dés et le praliné.", "Filmer au contact et refroidir jusqu'à 20-22 °C (même température que le beurre pommade).", "Foisonner les 150 g de beurre pommade restants au batteur à la feuille ou au fouet.", "Lisser la crème pâtissière pralinée puis l'incorporer progressivement dans le beurre foisonné.", "Monter 2 à 3 min pour obtenir une crème légère, aérienne et brillante. Pocher aussitôt."], "tip": "Si la mousseline graine, réchauffez très légèrement l'extérieur de la cuve au chalumeau tout en fouettant."}, {"title": "Biscuit Joconde Amande", "cat": "Biscuits d'entremets", "yield": "1 plaque 40 × 60 cm", "temp": "Cuisson 210 °C (ventilé) • 7 à 9 min", "ingredients": [["Poudre d'amande", "150 g"], ["Sucre glace", "150 g"], ["Œufs entiers", "200 g"], ["Farine T55", "40 g"], ["Blancs d'œufs", "130 g"], ["Sucre semoule (pour serrer)", "30 g"], ["Beurre fondu tiède", "35 g"]], "steps": ["Monter longuement au ruban les œufs entiers, la poudre d'amande et le sucre glace.", "Parallèlement, monter les blancs d'œufs et les serrer avec le sucre semoule (bec d'oiseau).", "Incorporer délicatement la farine tamisée puis les blancs montés dans le premier appareil.", "Prélever une petite partie de masse, la mélanger au beurre fondu tiède (40 °C), puis réincorporer au reste.", "Étaler régulièrement sur plaque silpat (40 × 60 cm) et cuire vif 7 à 9 min pour garder le moelleux."], "tip": "Ne surcuisez jamais un Joconde : il doit rester souple pour être roulé ou cerclé sans casser."}, {"title": "Meringue Italienne (Sirop 118 °C)", "cat": "Meringues & Appareils", "yield": "Env. 450 g de meringue brillante", "temp": "Cuisson sirop : 118 °C à 121 °C", "ingredients": [["Blancs d'œufs tempérés", "150 g"], ["Sucre semoule (sirop)", "270 g"], ["Eau", "80 g"], ["Sucre semoule (pour démarrer les blancs)", "30 g"]], "steps": ["Mettre l'eau puis les 270 g de sucre dans une casserole propre et porter à cuisson sans remuer.", "À 110 °C, commencer à monter les blancs à vitesse moyenne avec les 30 g de sucre.", "Dès que le sirop atteint 118 °C, réduire légèrement la vitesse du batteur et verser en filet contre la paroi de la cuve.", "Fouetter à vitesse moyenne-rapide jusqu'à refroidissement complet (env. 35-40 °C).", "Utiliser immédiatement pour garnir une tarte citron meringuée ou alléger une mousse."], "tip": "Nettoyez les parois de la casserole au pinceau humide pendant la cuisson pour éviter le massage du sucre."}, {"title": "Sablé Breton Pur Beurre", "cat": "Pâtes friables", "yield": "Env. 2 fonds Ø 20 cm ou 16 individuels", "temp": "Cuisson en cercle à 170 °C • 15 à 18 min", "ingredients": [["Beurre demi-sel pommade", "150 g"], ["Sucre semoule", "140 g"], ["Jaunes d'œufs", "75 g (env. 4 pièces)"], ["Farine T55", "210 g"], ["Levure chimique", "8 g"]], "steps": ["Blanchir les jaunes d'œufs avec le sucre semoule.", "Incorporer le beurre demi-sel bien pommade jusqu'à texture homogène.", "Tamiser ensemble la farine et la levure chimique, puis incorporer sans corser la pâte.", "Étaler entre deux feuilles cuisson sur 6 à 8 mm d'épaisseur et bloquer au froid (+4 °C) 1 heure.", "Détailler et cuire obligatoirement dans des cercles beurrés pour contenir l'étalement au four."], "tip": "Démoulez à chaud dès la sortie du four avant que le beurre ne fige contre les cercles."}, {"title": "Crème d'Amande (Base Tant pour Tant)", "cat": "Garnitures de tartes", "yield": "Env. 600 g (2 tartes Ø 22 cm)", "temp": "Cuisson 170 °C • 20 à 25 min", "ingredients": [["Beurre doux pommade", "150 g"], ["Sucre semoule", "150 g"], ["Poudre d'amande", "150 g"], ["Œufs entiers tempérés", "150 g (3 pièces)"], ["Poudre à crème (facultatif)", "15 g"], ["Rhum ambré (facultatif)", "15 g"]], "steps": ["Travailler le beurre pommade à la feuille (sans foisonner) avec le sucre et la poudre d'amande.", "Incorporer les œufs tempérés un à un à petite vitesse pour éviter d'incorporer trop d'air.", "Ajouter la poudre à crème (évite le rejet de gras) et le rhum en fin de mélange.", "Filmer et laisser reposer 1 h au frais avant de pocher en spirale sur fond de tarte ou galette.", "Astuce Frangipane : mélanger 2/3 de cette crème d'amande avec 1/3 de crème pâtissière froide."], "tip": "Moins vous incorporez d'air, moins la crème d'amande gonflera et retombera à la cuisson."}, {"title": "Pâte à Brioche Fine", "cat": "Boulangerie & Viennoiserie", "yield": "Env. 1,1 kg de pâte (2 grosses brioches)", "temp": "Pointage 45 min + nuit +4 °C • Cuisson 175 °C", "ingredients": [["Farine de gruau T45", "500 g"], ["Sel fin", "10 g"], ["Sucre semoule", "60 g"], ["Levure fraîche boulangère", "20 g"], ["Œufs entiers froids", "300 g (env. 6 pièces)"], ["Beurre doux froid en dés", "250 g"]], "steps": ["Mettre farine, sel, sucre, levure (séparée du sel) et œufs froids dans la cuve.", "Pétrir en 1re vitesse 4 min (frasage) puis en 2e vitesse jusqu'au décollement complet de la cuve (réseau glutineux formé).", "Incorporer le beurre froid en 2 ou 3 fois, puis pétrir à nouveau jusqu'à pâte lisse, brillante et élastique (T° finale 23-25 °C).", "Pointer 45 min à température ambiante, dégazer (rabat), filmer et bloquer au froid (+4 °C) une nuit.", "Façonner froid, laisser pousser à 26-27 °C (apprêt env. 1 h 30 à 2 h), dorer et cuire."], "tip": "Utiliser des œufs et un beurre froids empêche la pâte de chauffer pendant le pétrissage long."}, {"title": "Glaçage Miroir Chocolat Noir", "cat": "Finitions & Entremets", "yield": "Env. 800 g (2 entremets Ø 20 cm)", "temp": "Utilisation à 30-32 °C sur entremets à -18 °C", "ingredients": [["Eau", "100 g"], ["Sucre semoule", "200 g"], ["Sirop de glucose", "200 g"], ["Lait concentré sucré", "135 g"], ["Gélatine 200 Bloom (réhydratée)", "13 g (+ 65 g eau froide)"], ["Couverture chocolat noir 66-70 %", "200 g"]], "steps": ["Cuire l'eau, le sucre et le sirop de glucose à 103 °C.", "Verser le sirop chaud sur le lait concentré sucré et la masse gélatine réhydratée.", "Verser l'ensemble sur le chocolat noir haché, laisser fondre 1 min puis mixer au mixeur plongeant en gardant la cloche immergée (zéro bulle).", "Chinoiser, filmer au contact et laisser reposer une nuit à +4 °C.", "Le lendemain, réchauffer doucement à 30-32 °C, mixer sans bulles et glacer l'entremets sorti du congélateur (-18 °C)."], "tip": "Inclinez légèrement le mixeur plongeant contre la paroi du pichet pour éviter toute bulle d'air."}];
+let lastRecipeIdx = parseInt(localStorage.getItem('cj_last_recipe_idx') || '-1', 10);
+
+function pickRandomRecipe() {
+  let idx = Math.floor(Math.random() * SAMPLE_RECIPES.length);
+  if (SAMPLE_RECIPES.length > 1 && idx === lastRecipeIdx) {
+    idx = (idx + 1 + Math.floor(Math.random() * (SAMPLE_RECIPES.length - 1))) % SAMPLE_RECIPES.length;
+  }
+  lastRecipeIdx = idx;
+  localStorage.setItem('cj_last_recipe_idx', String(idx));
+  return SAMPLE_RECIPES[idx];
+}
+
+function setPdfStatus(msg) {
+  document.querySelectorAll('.js-pdf-status').forEach(el => { el.textContent = msg; });
+}
+
+function generateRandomRecipePDF() {
+  const r = pickRandomRecipe();
+  setPdfStatus(`⏳ Génération : ${r.title}...`);
+
+  if (window.jspdf && window.jspdf.jsPDF) {
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const W = 210, M = 16;
+
+      // Top Kahoot/Chef Jako Header
+      doc.setFillColor(37, 7, 107); // #25076B
+      doc.rect(0, 0, W, 34, 'F');
+
+      // 4 colored accent stripes
+      const stripes = [[226,27,60], [19,104,206], [216,158,0], [38,137,12]];
+      stripes.forEach((c, i) => {
+        doc.setFillColor(c[0], c[1], c[2]);
+        doc.rect(i * (W / 4), 34, W / 4, 2.5, 'F');
+      });
+
+      doc.setTextColor(255, 214, 89);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text('ATELIER CHEF JAKO  •  FICHE TECHNIQUE PRO (EXTRAIT BANQUE 1 000 RECETTES)', M, 12);
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(20);
+      doc.text(r.title, M, 24);
+
+      doc.setFontSize(9);
+      doc.setTextColor(214, 195, 255);
+      doc.text('www.chefjako.fr', W - M, 12, { align: 'right' });
+
+      // Meta bar
+      let y = 45;
+      doc.setFillColor(244, 241, 250);
+      doc.roundedRect(M, y - 5, W - 2 * M, 14, 3, 3, 'F');
+      doc.setTextColor(37, 7, 107);
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Catégorie : ${r.cat}   |   Rendement : ${r.yield}`, M + 4, y + 0.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(90, 90, 114);
+      doc.text(`Repères : ${r.temp}`, M + 4, y + 6);
+
+      // Section 1: Ingrédients
+      y += 18;
+      doc.setTextColor(70, 23, 143);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.text('1. INGRÉDIENTS (PESÉES EN GRAMMES)', M, y);
+      y += 3;
+      doc.setDrawColor(216, 158, 0);
+      doc.setLineWidth(0.7);
+      doc.line(M, y, W - M, y);
+      y += 6;
+
+      doc.setFontSize(10.5);
+      r.ingredients.forEach((item, idx) => {
+        if (idx % 2 === 0) {
+          doc.setFillColor(250, 248, 255);
+          doc.rect(M, y - 4.5, W - 2 * M, 7, 'F');
+        }
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(31, 31, 46);
+        doc.text(item[0], M + 3, y);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(37, 7, 107);
+        doc.text(item[1], W - M - 3, y, { align: 'right' });
+        y += 7;
+      });
+
+      // Section 2: Progression
+      y += 6;
+      doc.setTextColor(70, 23, 143);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.text('2. PROGRESSION & TECHNIQUE', M, y);
+      y += 3;
+      doc.setDrawColor(216, 158, 0);
+      doc.line(M, y, W - M, y);
+      y += 7;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.2);
+      doc.setTextColor(31, 31, 46);
+      r.steps.forEach((st, i) => {
+        const lines = doc.splitTextToSize(`${i + 1}. ${st}`, W - 2 * M - 4);
+        doc.text(lines, M + 2, y);
+        y += lines.length * 5.2 + 2.5;
+      });
+
+      // Chef Tip Box
+      y += 3;
+      const tipLines = doc.splitTextToSize(`Astuce Chef Jako : ${r.tip}`, W - 2 * M - 10);
+      const tipH = tipLines.length * 5.2 + 8;
+      doc.setFillColor(255, 248, 225);
+      doc.setDrawColor(216, 158, 0);
+      doc.roundedRect(M, y, W - 2 * M, tipH, 3, 3, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(120, 75, 0);
+      doc.text(tipLines, M + 5, y + 6.5);
+
+      // Promo Pass Abonné Footer Box
+      const footY = 256;
+      doc.setFillColor(70, 23, 143);
+      doc.roundedRect(M, footY, W - 2 * M, 28, 3, 3, 'F');
+      doc.setTextColor(255, 214, 89);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('ENVIE DE TOUTES LES FICHES COMME CELLE-CI ?', W / 2, footY + 8, { align: 'center' });
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.2);
+      doc.text('Débloquez près de 1 000 recettes pro, le calcul automatique des coûts matières', W / 2, footY + 14.5, { align: 'center' });
+      doc.text('et les étiquettes HACCP avec le Pass Abonné sur www.chefjako.fr', W / 2, footY + 19.5, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(255, 214, 89);
+      doc.text('www.chefjako.fr  •  Atelier Chef Jako (SIRET 44202312300049)', W / 2, footY + 25, { align: 'center' });
+
+      const slug = r.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      doc.save(`Fiche-Chef-Jako-${slug}.pdf`);
+      setPdfStatus(`✅ PDF généré : ${r.title} ! (Cliquez encore pour une autre)`);
+      if (typeof playSoundCorrect === 'function') playSoundCorrect();
+      return;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Fallback imprimable si hors-ligne (jsPDF non chargé)
+  const w = window.open('', '_blank');
+  if (w) {
+    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${r.title} – Atelier Chef Jako</title>
+    <style>body{font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#1F1F2E;}
+    h1{color:#25076B;border-bottom:3px solid #D89E00;padding-bottom:8px;}
+    table{width:100%;border-collapse:collapse;margin:14px 0;}
+    td{padding:6px 8px;border-bottom:1px solid #E5E0F2;}
+    .tip{background:#FFF8E1;border-left:4px solid #D89E00;padding:10px 14px;margin:16px 0;}
+    .promo{background:#46178F;color:#fff;padding:14px;border-radius:10px;text-align:center;margin-top:20px;}</style></head><body>
+    <h1>${r.title}</h1><p><strong>${r.cat}</strong> • ${r.yield} • ${r.temp}</p>
+    <h2>Ingrédients</h2><table>${r.ingredients.map(i => `<tr><td>${i[0]}</td><td style="text-align:right;font-weight:bold;">${i[1]}</td></tr>`).join('')}</table>
+    <h2>Progression</h2><ol>${r.steps.map(s => `<li style="margin-bottom:6px;">${s}</li>`).join('')}</ol>
+    <div class="tip"><strong>Astuce Chef Jako :</strong> ${r.tip}</div>
+    <div class="promo"><strong>Banque de 1 000 recettes pro + Pass Abonné</strong><br>Retrouvez toutes nos fiches techniques sur <strong>www.chefjako.fr</strong></div>
+    <script>window.print();</scr` + `ipt></body></html>`);
+    w.document.close();
+    setPdfStatus(`✅ Fiche ouverte : ${r.title} !`);
+  }
+}
+
+// --- EFFETS SONORES (Web Audio API - 100% hors-ligne) ---
+let soundEnabled = localStorage.getItem('cj_sound') !== '0';
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!soundEnabled) return null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = 'sine', startOffset = 0, vol = 0.14) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+    gain.gain.setValueAtTime(vol, ctx.currentTime + startOffset);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + startOffset);
+    osc.stop(ctx.currentTime + startOffset + duration);
+  } catch (e) {}
+}
+
+function playSoundCorrect() {
+  playTone(523.25, 0.12, 'triangle', 0, 0.16);    // C5
+  playTone(659.25, 0.12, 'triangle', 0.09, 0.16); // E5
+  playTone(783.99, 0.24, 'triangle', 0.18, 0.18); // G5
+}
+
+function playSoundWrong() {
+  playTone(220, 0.16, 'sawtooth', 0, 0.10);       // A3
+  playTone(164.81, 0.28, 'sawtooth', 0.14, 0.10); // E3
+}
+
+function playSoundTick() {
+  playTone(880, 0.045, 'sine', 0, 0.06);
+}
+
+function playSoundPodium() {
+  playTone(523.25, 0.12, 'triangle', 0, 0.15);
+  playTone(659.25, 0.12, 'triangle', 0.11, 0.15);
+  playTone(783.99, 0.12, 'triangle', 0.22, 0.15);
+  playTone(1046.5, 0.35, 'triangle', 0.33, 0.18);
+}
+
+function updateSoundBtn() {
+  const btn = document.getElementById('soundToggleBtn');
+  if (!btn) return;
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  btn.classList.toggle('muted', !soundEnabled);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('cj_sound', soundEnabled ? '1' : '0');
+  updateSoundBtn();
+  if (soundEnabled) playTone(660, 0.08, 'sine', 0, 0.1);
+}
+
+function initPdfQrBlocks() {
+  const baseUrl = window.location.href.split('?')[0].split('#')[0];
+  const qrTarget = `${baseUrl}?recette=auto`;
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&color=25076B&bgcolor=FFFFFF&data=${encodeURIComponent(qrTarget)}`;
+  document.querySelectorAll('.js-pdf-qr').forEach(img => { img.src = qrSrc; });
+
+  // Si l'utilisateur arrive en scannant le QR code (?recette=auto), on déclenche la génération PDF
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('recette') === 'auto') {
+    setTimeout(() => {
+      generateRandomRecipePDF();
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, baseUrl);
+      }
+    }, 600);
+  }
+}
 
 function getTodayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-function getDailyIndex() {
+function getDailyIndices(count = 3) {
   const key = getTodayKey();
-  let hash = 0;
+  let seed = 0;
   for (let i = 0; i < key.length; i++) {
-    hash = ((hash << 5) - hash) + key.charCodeAt(i);
-    hash |= 0;
+    seed = ((seed << 5) - seed) + key.charCodeAt(i);
+    seed |= 0;
   }
-  return Math.abs(hash) % QUESTIONS.length;
+  seed = Math.abs(seed) || 1;
+  const indices = [];
+  let step = 0;
+  while (indices.length < count && indices.length < QUESTIONS.length) {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    const idx = seed % QUESTIONS.length;
+    if (!indices.includes(idx)) indices.push(idx);
+    step++;
+    if (step > 1000) break;
+  }
+  return indices;
 }
 
 function refreshDailyUI() {
@@ -3709,13 +4493,13 @@ function refreshDailyUI() {
 
   badge.textContent = `Série : ${streak} jour${streak > 1 ? 's' : ''}`;
   if (lastDone === today) {
-    btn.textContent = "✅ Défi du jour relevé ! Revoir la question";
+    btn.textContent = "✅ Défi du jour relevé ! Revoir les 3 questions";
     btn.classList.add('done');
     desc.textContent = "Bravo ! Revenez demain pour prolonger votre série.";
   } else {
     btn.textContent = "Relever le défi du jour →";
     btn.classList.remove('done');
-    desc.textContent = "1 question bonus chaque jour pour garder les réflexes pro.";
+    desc.textContent = "3 questions bonus chaque jour pour garder les réflexes pro.";
   }
 }
 
@@ -3738,10 +4522,11 @@ function markDailyCompleted() {
 
 function startDailyChallenge() {
   isDailyMode = true;
-  sessionQuestions = [QUESTIONS[getDailyIndex()]];
+  sessionQuestions = getDailyIndices(3).map(i => QUESTIONS[i]);
   current = 0;
   score = 0;
   document.getElementById('dailyCard').classList.add('hidden');
+  document.getElementById('refCard').classList.add('hidden');
   document.getElementById('homeScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.add('hidden');
   document.getElementById('quizScreen').classList.remove('hidden');
@@ -3765,6 +4550,7 @@ function getContextualLink(q) {
   }
   return `<br><a class="ctx-link" href="${AMAZON_STORE}" target="_blank" rel="noopener">📖 Retrouver mes carnets de recettes &amp; révisions sur Amazon ↗</a>`;
 }
+
 let deferredPrompt = null;
 
 // Build theme chips
@@ -3789,7 +4575,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Masquer le bandeau d'installation si déjà installé ou ouvert depuis l'icône
+// Masquer le bandeau d'installation si déjà installé
 const installBanner = document.getElementById('installBanner');
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
@@ -3806,7 +4592,6 @@ window.addEventListener('appinstalled', () => {
   hideInstallBanner();
 });
 
-// PWA Install Prompt
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
@@ -3826,24 +4611,28 @@ document.getElementById('installBtn').addEventListener('click', async () => {
   }
 });
 
-// --- PARTAGE SUR TOUS LES RÉSEAUX ---
+// --- PARTAGE ---
 let lastNoteText = "";
 let currentShareText = "";
 const APP_URL = window.location.href.split('#')[0];
 
-function openShare(customText) {
+let currentShareUrl = APP_URL;
+
+function openShare(customText, customUrl) {
   const text = customText || "Révisez la technologie (Boulangerie, Pâtisserie, Chocolaterie, Confiserie, HACCP) avec l'appli gratuite Quiz Techno d'Atelier Chef Jako !";
+  const shareUrl = customUrl || APP_URL;
   currentShareText = text;
+  currentShareUrl = shareUrl;
 
   if (navigator.share) {
     navigator.share({
       title: "Quiz Techno – Atelier Chef Jako",
       text: text,
-      url: APP_URL
+      url: shareUrl
     }).catch(() => {});
   } else {
-    const encText = encodeURIComponent(text + " " + APP_URL);
-    const encUrl = encodeURIComponent(APP_URL);
+    const encText = encodeURIComponent(text + " " + shareUrl);
+    const encUrl = encodeURIComponent(shareUrl);
     const encSubj = encodeURIComponent("Quiz Techno – Atelier Chef Jako");
     document.getElementById('sharePreviewText').textContent = text;
     document.getElementById('shWa').href = `https://wa.me/?text=${encText}`;
@@ -3856,17 +4645,12 @@ function openShare(customText) {
   }
 }
 
-function shareScore() {
-  const msg = `J'ai obtenu ${lastNoteText} au Quiz Techno d'Atelier Chef Jako ! Peux-tu faire mieux ?`;
-  openShare(msg);
-}
-
 function closeShareModal() {
   document.getElementById('shareModal').classList.add('hidden');
 }
 
 function copyShareLink() {
-  const full = currentShareText + " " + APP_URL;
+  const full = currentShareText + " " + currentShareUrl;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(full).then(() => {
       document.getElementById('copyOk').style.display = 'block';
@@ -3878,10 +4662,80 @@ function closeModal() {
   document.getElementById('iosModal').classList.add('hidden');
 }
 
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerUI() {
+  const numEl = document.getElementById('timerNum');
+  const fgEl = document.getElementById('timerFg');
+  const boxEl = document.getElementById('timerRingBox');
+  if (!numEl || !fgEl || !boxEl) return;
+  numEl.textContent = timeLeft;
+  const offset = TIMER_CIRC * (1 - timeLeft / QUESTION_TIME);
+  fgEl.style.strokeDashoffset = offset;
+  boxEl.classList.remove('warn', 'danger');
+  if (timeLeft <= 5) boxEl.classList.add('danger');
+  else if (timeLeft <= 10) boxEl.classList.add('warn');
+}
+
+function startTimer() {
+  stopTimer();
+  timeLeft = QUESTION_TIME;
+  const fgEl = document.getElementById('timerFg');
+  if (fgEl) {
+    fgEl.style.transition = 'none';
+    fgEl.style.strokeDashoffset = 0;
+    void fgEl.offsetWidth;
+    fgEl.style.transition = 'stroke-dashoffset 0.95s linear, stroke 0.3s ease';
+  }
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      updateTimerUI();
+      stopTimer();
+      handleTimeOut();
+    } else {
+      updateTimerUI();
+      if (timeLeft <= 5 && timeLeft > 0) playSoundTick();
+    }
+  }, 1000);
+}
+
+function handleTimeOut() {
+  playSoundWrong();
+  const q = sessionQuestions[current];
+  const buttons = document.querySelectorAll('.opt-btn');
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i !== q.ans) b.classList.add('dimmed');
+  });
+  if (buttons[q.ans]) {
+    buttons[q.ans].classList.add('is-correct');
+    buttons[q.ans].querySelector('.opt-shape').textContent = '✓';
+  }
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display = 'block';
+  fb.className = 'feedback wrong';
+  fb.innerHTML = `<strong>⏱️ TEMPS ÉCOULÉ !</strong> La bonne réponse était <em>${SHAPES[q.ans % 4]} ${q.opts[q.ans]}</em>.<br>${q.exp}${getContextualLink(q)}`;
+  document.getElementById('liveScore').textContent = `Score : ${score}/${current + 1}`;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = current === sessionQuestions.length - 1 ? '🏆 Voir mon podium /20' : 'Question suivante →';
+  nextBtn.classList.remove('hidden');
+}
+
 function goHome() {
+  stopTimer();
   isDailyMode = false;
   refreshDailyUI();
   document.getElementById('dailyCard').classList.remove('hidden');
+  document.getElementById('refCard').classList.remove('hidden');
+  refreshReferralStatus();
   document.getElementById('homeScreen').classList.remove('hidden');
   document.getElementById('quizScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.add('hidden');
@@ -3905,6 +4759,7 @@ function startQuiz(limit) {
   isDailyMode = false;
   lastLimit = limit;
   document.getElementById('dailyCard').classList.add('hidden');
+  document.getElementById('refCard').classList.add('hidden');
   const pool = selectedTheme === "Tous les thèmes"
     ? QUESTIONS
     : QUESTIONS.filter(q => q.cat === selectedTheme);
@@ -3938,38 +4793,49 @@ function renderQuestion() {
 
   q.opts.forEach((opt, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'opt-btn';
-    btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+    btn.className = `opt-btn tile-${idx % 4}`;
+    btn.innerHTML = `<span class="opt-shape">${SHAPES[idx % 4]}</span><span class="opt-text">${opt}</span>`;
     btn.onclick = () => selectAnswer(idx, btn);
     container.appendChild(btn);
   });
+  startTimer();
 }
 
 function selectAnswer(idx, clickedBtn) {
+  stopTimer();
   const q = sessionQuestions[current];
   const buttons = document.querySelectorAll('.opt-btn');
-  buttons.forEach(b => b.disabled = true);
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i !== q.ans && i !== idx) {
+      b.classList.add('dimmed');
+    }
+  });
 
   const fb = document.getElementById('feedbackBox');
   fb.style.display = 'block';
 
   if (idx === q.ans) {
-    clickedBtn.classList.add('correct');
+    playSoundCorrect();
+    clickedBtn.classList.add('is-correct');
+    clickedBtn.querySelector('.opt-shape').textContent = '✓';
     score++;
     fb.className = 'feedback correct';
-    fb.innerHTML = `<strong>Bonne réponse !</strong> ${q.exp}${getContextualLink(q)}`;
+    fb.innerHTML = `<strong>✅ CORRECT !</strong> ${q.exp}${getContextualLink(q)}`;
   } else {
-    clickedBtn.classList.add('wrong');
-    buttons[q.ans].classList.add('correct');
+    playSoundWrong();
+    clickedBtn.classList.add('is-wrong');
+    clickedBtn.querySelector('.opt-shape').textContent = '✕';
+    buttons[q.ans].classList.add('is-correct');
+    buttons[q.ans].querySelector('.opt-shape').textContent = '✓';
     fb.className = 'feedback wrong';
-    fb.innerHTML = `<strong>Erreur :</strong> la bonne réponse était la <em>${String.fromCharCode(65 + q.ans)}</em>.<br>${q.exp}${getContextualLink(q)}`;
+    fb.innerHTML = `<strong>❌ OUPS !</strong> La bonne réponse était <em>${SHAPES[q.ans % 4]} ${q.opts[q.ans]}</em>.<br>${q.exp}${getContextualLink(q)}`;
   }
-  if (isDailyMode) markDailyCompleted();
 
   document.getElementById('liveScore').textContent = `Score : ${score}/${current + 1}`;
 
   const nextBtn = document.getElementById('nextBtn');
-  nextBtn.textContent = current === sessionQuestions.length - 1 ? 'Voir ma note /20' : 'Question suivante →';
+  nextBtn.textContent = current === sessionQuestions.length - 1 ? '🏆 Voir mon podium /20' : 'Question suivante →';
   nextBtn.classList.remove('hidden');
 }
 
@@ -3983,6 +4849,9 @@ function nextQuestion() {
 }
 
 function showResult() {
+  stopTimer();
+  if (isDailyMode) markDailyCompleted();
+  validateReferralIfNeeded();
   document.getElementById('progressFill').style.width = '100%';
   document.getElementById('quizScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.remove('hidden');
@@ -3994,12 +4863,16 @@ function showResult() {
   document.getElementById('finalRaw').textContent = `${score} bonne${score > 1 ? 's' : ''} sur ${total}`;
 
   let msg = "Des lacunes théoriques importantes. Poursuivez l'entraînement et révisez les fiches matières premières.";
-  if (noteSur20 >= 18) msg = "Excellente maîtrise ! Niveau mention très bien pour vos examens.";
-  else if (noteSur20 >= 14) msg = "Très bon score ! Les bases fondamentales du laboratoire sont solides.";
-  else if (noteSur20 >= 10) msg = "Niveau moyen. Quelques révisions ciblées sont recommandées avant les épreuves.";
+  if (noteSur20 >= 12) playSoundPodium();
+  if (noteSur20 >= 18) msg = "🏆 Incroyable ! Maîtrise niveau mention très bien !";
+  else if (noteSur20 >= 14) msg = "🔥 Très bon score ! Les bases pro sont solides.";
+  else if (noteSur20 >= 10) msg = "👍 Niveau moyen. Encore quelques parties pour assurer !";
   document.getElementById('resultMsg').textContent = msg;
   drawScoreCard(noteSur20, score, total, isDailyMode ? "Défi du jour" : selectedTheme);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (isDailyMode) {
+    maybePromptNotifications();
+  }
 }
 
 function drawScoreCard(noteSur20, rawScore, total, themeLabel) {
@@ -4008,61 +4881,63 @@ function drawScoreCard(noteSur20, rawScore, total, themeLabel) {
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
 
-  // Background gradient
+  // Kahoot Purple gradient
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, '#3E2723');
-  grad.addColorStop(1, '#5D4037');
+  grad.addColorStop(0, '#46178F');
+  grad.addColorStop(1, '#25076B');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Gold border
-  ctx.strokeStyle = '#C88A3E';
-  ctx.lineWidth = 14;
-  ctx.strokeRect(22, 22, W - 44, H - 44);
+  // 4 colored top bars (Kahoot motif)
+  const barColors = ['#E21B3C', '#1368CE', '#D89E00', '#26890C'];
+  barColors.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(i * (W / 4), 0, W / 4, 20);
+  });
 
   // Header
-  ctx.fillStyle = '#E6C79C';
+  ctx.fillStyle = '#FFD659';
   ctx.font = 'bold 28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('ATELIER CHEF JAKO', W / 2, 95);
+  ctx.fillText('ATELIER CHEF JAKO', W / 2, 85);
 
-  ctx.fillStyle = '#FFFBF5';
-  ctx.font = 'bold 42px sans-serif';
-  ctx.fillText('QUIZ TECHNO PRO', W / 2, 150);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 44px sans-serif';
+  ctx.fillText('QUIZ TECHNO PRO', W / 2, 142);
 
   // Score circle
   ctx.beginPath();
-  ctx.arc(W / 2, 345, 130, 0, Math.PI * 2);
-  ctx.fillStyle = '#FFFBF5';
+  ctx.arc(W / 2, 340, 134, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.lineWidth = 12;
-  ctx.strokeStyle = '#C88A3E';
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#FFD659';
   ctx.stroke();
 
   // Score text
-  ctx.fillStyle = '#3E2723';
+  ctx.fillStyle = '#25076B';
   ctx.font = 'bold 74px sans-serif';
-  ctx.fillText(`${noteSur20}/20`, W / 2, 362);
+  ctx.fillText(`${noteSur20}/20`, W / 2, 358);
 
-  ctx.fillStyle = '#6D5D57';
+  ctx.fillStyle = '#5A5A72';
   ctx.font = 'bold 26px sans-serif';
-  ctx.fillText(`${rawScore} / ${total} bonnes réponses`, W / 2, 412);
+  ctx.fillText(`${rawScore} / ${total} bonnes réponses`, W / 2, 410);
 
   // Theme & Streak
   const streak = parseInt(localStorage.getItem('cj_daily_streak') || '0', 10);
-  ctx.fillStyle = '#F8D9A8';
+  ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 26px sans-serif';
   ctx.fillText(`Thème : ${themeLabel}`, W / 2, 540);
   if (streak > 0) {
-    ctx.fillStyle = '#FFFBF5';
-    ctx.font = '24px sans-serif';
-    ctx.fillText(`🔥 Série Défi du jour : ${streak} jour${streak > 1 ? 's' : ''}`, W / 2, 585);
+    ctx.fillStyle = '#FFD659';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(`🔥 Série Défi du jour : ${streak} jour${streak > 1 ? 's' : ''}`, W / 2, 586);
   }
 
   // Footer
-  ctx.fillStyle = '#E6C79C';
+  ctx.fillStyle = '#D6C3FF';
   ctx.font = 'bold 24px sans-serif';
-  ctx.fillText('Testez votre niveau sur chefjako.fr', W / 2, 655);
+  ctx.fillText('Défie-moi sur chefjako.fr', W / 2, 665);
 }
 
 function shareScoreCard() {
@@ -4083,7 +4958,6 @@ function shareScoreCard() {
         return;
       } catch (e) {}
     }
-    // Fallback: download image + open share modal
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
     a.download = 'score-quiz-chef-jako.png';
@@ -4094,6 +4968,7 @@ function shareScoreCard() {
 
 // Init Daily Challenge UI on load
 refreshDailyUI();
+
 // --- NOTIFICATIONS PUSH ONESIGNAL ---
 function updateNotifButton() {
   const btn = document.getElementById('notifBtn');
@@ -4105,7 +4980,6 @@ function updateNotifButton() {
 }
 
 function enableNotifications() {
-  const btn = document.getElementById('notifBtn');
   if (!('Notification' in window)) {
     alert("Les notifications ne sont pas disponibles sur ce navigateur. Sur iPhone, installez d'abord l'appli sur votre écran d'accueil.");
     return;
@@ -4125,7 +4999,159 @@ function enableNotifications() {
   });
 }
 
+function maybePromptNotifications() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'default') return;
+  if (localStorage.getItem('cj_notif_prompted_day') === getTodayKey()) return;
+  setTimeout(() => {
+    const modal = document.getElementById('notifModal');
+    if (modal) modal.classList.remove('hidden');
+  }, 900);
+}
+
+function dismissNotifModal() {
+  localStorage.setItem('cj_notif_prompted_day', getTodayKey());
+  const modal = document.getElementById('notifModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function acceptNotifFromModal() {
+  const modal = document.getElementById('notifModal');
+  if (modal) modal.classList.add('hidden');
+  localStorage.setItem('cj_notif_prompted_day', getTodayKey());
+  enableNotifications();
+}
+
+// --- SYSTÈME DE PARRAINAGE 2 PALIERS ANTI-TRICHE (GOOGLE SHEETS) ---
+const REFERRAL_API = "https://script.google.com/macros/s/AKfycbyHYB5mCLmqsTMHb6Ml-fTZ-gE0ZQRo7v-ul8Rn3lrMPZ0gzrMg1P1HxOPQs2k-7JJP/exec";
+const REF_TIER1 = 5;
+const REF_TIER2 = 15;
+
+function getOrCreateId(key, prefix) {
+  let val = localStorage.getItem(key);
+  if (!val) {
+    const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+    val = prefix + rand;
+    localStorage.setItem(key, val);
+  }
+  return val;
+}
+
+const MY_REF_CODE = getOrCreateId('cj_my_ref_code', 'JAKO-');
+const MY_DEVICE_ID = getOrCreateId('cj_device_id', 'DEV-');
+
+function getMyReferralUrl() {
+  const baseUrl = window.location.href.split('?')[0].split('#')[0];
+  return `${baseUrl}?parrain=${encodeURIComponent(MY_REF_CODE)}`;
+}
+
+function captureIncomingReferral() {
+  const params = new URLSearchParams(window.location.search);
+  const incoming = (params.get('parrain') || '').trim().toUpperCase();
+  if (incoming && incoming !== MY_REF_CODE && !localStorage.getItem('cj_referred_by')) {
+    localStorage.setItem('cj_referred_by', incoming);
+  }
+}
+
+async function validateReferralIfNeeded() {
+  const refBy = localStorage.getItem('cj_referred_by');
+  if (!refBy || localStorage.getItem('cj_ref_validated') === '1') return;
+  try {
+    const url = `${REFERRAL_API}?action=validate&code=${encodeURIComponent(refBy)}&device=${encodeURIComponent(MY_DEVICE_ID)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data.ok) {
+      localStorage.setItem('cj_ref_validated', '1');
+    }
+  } catch (e) {}
+}
+
+async function refreshReferralStatus() {
+  const pill = document.getElementById('refCountPill');
+  const fill = document.getElementById('refBarFill');
+  const tier1Badge = document.getElementById('refTier1Badge');
+  const tier2Badge = document.getElementById('refTier2Badge');
+  const tier1Box = document.getElementById('refTier1Box');
+  const claimBox = document.getElementById('refClaimBox');
+  const msgEl = document.getElementById('refMsg');
+  if (!pill || !fill) return;
+
+  try {
+    const url = `${REFERRAL_API}?action=status&code=${encodeURIComponent(MY_REF_CODE)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data.ok) {
+      const count = data.count || 0;
+      const claimed = localStorage.getItem('cj_pass_claimed') === '1';
+      pill.textContent = `${count} / ${REF_TIER2} amis actifs`;
+      fill.style.width = `${Math.min(100, Math.round((count / REF_TIER2) * 100))}%`;
+
+      if (count >= REF_TIER1) {
+        if (tier1Badge) tier1Badge.classList.add('unlocked');
+        if (tier1Box && count < REF_TIER2 && !claimed) tier1Box.classList.remove('hidden');
+      }
+      if (count >= REF_TIER2) {
+        if (tier2Badge) tier2Badge.classList.add('unlocked');
+        if (tier1Box) tier1Box.classList.add('hidden');
+        if (!claimed) {
+          if (claimBox) claimBox.classList.remove('hidden');
+        } else {
+          if (claimBox) claimBox.classList.add('hidden');
+          if (msgEl) msgEl.textContent = "✅ Demande envoyée ! Chef Jako active votre Pass Abonné gratuit par e-mail.";
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+function shareReferralLink() {
+  const refUrl = getMyReferralUrl();
+  const msg = "Teste ton niveau en technologie (Boulangerie, Pâtisserie, Chocolat, HACCP) sur l'appli gratuite Quiz Techno d'Atelier Chef Jako !";
+  openShare(msg, refUrl);
+}
+
+function copyReferralLink() {
+  const refUrl = getMyReferralUrl();
+  const msgEl = document.getElementById('refMsg');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(refUrl).then(() => {
+      if (msgEl) msgEl.textContent = "✅ Lien de parrainage copié ! 5 amis = 19,90 € • 15 amis = Pass offert.";
+    }).catch(() => {});
+  }
+}
+
+async function claimReferralPass() {
+  const input = document.getElementById('refEmailInput');
+  const msgEl = document.getElementById('refMsg');
+  const claimBox = document.getElementById('refClaimBox');
+  const email = (input ? input.value : '').trim();
+  if (!email || !email.includes('@')) {
+    if (msgEl) msgEl.textContent = "⚠️ Merci d'entrer une adresse e-mail valide.";
+    return;
+  }
+  if (msgEl) msgEl.textContent = "⏳ Validation en cours...";
+  try {
+    const url = `${REFERRAL_API}?action=claim&code=${encodeURIComponent(MY_REF_CODE)}&email=${encodeURIComponent(email)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data.ok) {
+      localStorage.setItem('cj_pass_claimed', '1');
+      if (claimBox) claimBox.classList.add('hidden');
+      if (msgEl) msgEl.textContent = "🎉 Bravo ! Votre demande de Pass Abonné offert est bien enregistrée.";
+      if (typeof playSoundPodium === 'function') playSoundPodium();
+    } else {
+      if (msgEl) msgEl.textContent = "⚠️ " + (data.error || "Impossible de valider pour le moment.");
+    }
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "⚠️ Erreur réseau, réessayez dans un instant.";
+  }
+}
+
+captureIncomingReferral();
+refreshReferralStatus();
 updateNotifButton();
+updateSoundBtn();
+initPdfQrBlocks();
 </script>
 </body>
 </html>

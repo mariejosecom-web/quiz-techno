@@ -4,8 +4,8 @@
   "description": "Quiz de révision en Technologie (250 questions) : Boulangerie, Pâtisserie, Chocolaterie, Confiserie, Glacerie et HACCP par Atelier Chef Jako (chefjako.fr)",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FFFBF5",
-  "theme_color": "#3E2723",
+  "background_color": "#46178F",
+  "theme_color": "#25076B",
   "orientation": "portrait",
   "icons": [
     {
