@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chefjako-quiz-v20';
+const CACHE_NAME = 'chefjako-quiz-v23';
 const ASSETS = [
   './',
   './index.html',

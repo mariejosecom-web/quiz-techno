@@ -80,9 +80,10 @@
     }
     .brand { display: flex; flex-direction: column; }
     .brand-title {
-      font-size: 1.12rem;
+      font-size: 1.42rem;
       font-weight: 900;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
     }
     .brand-sub {
       font-size: 0.72rem;
@@ -90,14 +91,15 @@
       font-weight: 700;
     }
     .site-link {
-      color: #FFFFFF;
+      color: #D6C3FF;
       text-decoration: none;
-      font-size: 0.78rem;
-      font-weight: 800;
-      background: var(--k-blue);
-      border-bottom: 3px solid var(--k-blue-dark);
-      padding: 7px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px 10px;
       border-radius: 8px;
+      white-space: nowrap;
     }
     main {
       max-width: 680px;
@@ -950,17 +952,16 @@
 <body>
 
 <div class="welcome-strip">
-  🎮 Quiz Techno Pro <span>• Révisez en mode jeu avec Atelier Chef Jako</span>
+  🎮 100 % gratuit • Sans inscription <span>• Révisez en mode jeu</span>
 </div>
 
 <header>
   <div class="brand">
-    <span class="brand-title">Atelier Chef Jako</span>
-    <span class="brand-sub">Quiz Techno • 250 Questions Pro</span>
+    <span class="brand-title">Quiz Techno Pro</span>
+    <span class="brand-sub">par Atelier Chef Jako • 250 Questions</span>
   </div>
   <div class="header-actions">
     <button id="soundToggleBtn" class="sound-btn" onclick="toggleSound()" title="Activer / couper les effets sonores" aria-label="Effets sonores">🔊</button>
-    <a class="site-link" href="https://www.chefjako.fr" target="_blank" rel="noopener">chefjako.fr ↗</a>
   </div>
 </header>
 
@@ -977,7 +978,7 @@
   <!-- Barre de partage visible -->
   <div class="share-bar">
     <div>
-      <strong>Défiez vos collègues &amp; amis !</strong>
+      <strong>Défiez vos collègues &amp; amis&nbsp;!</strong>
       <p>Partagez le Quiz Techno en 1 clic.</p>
     </div>
     <button class="share-btn-main" onclick="openShare()">📤 Partager</button>
@@ -989,7 +990,7 @@
       <span class="daily-title">🔥 Défi du jour</span>
       <span id="streakBadge" class="streak-pill">Série : 0 jour</span>
     </div>
-    <p id="dailyDesc">3 questions par jour = <strong>1 fiche recette PDF offerte</strong> chaque jour.</p>
+    <p id="dailyDesc">Chaque jour, teste tes connaissances et tente de gagner ton <strong>Pass Abonné</strong> pour profiter de centaines de recettes gratuites.</p>
     <div id="dailyGiftBadge" class="daily-gift-badge hidden">🎁 Recette du jour débloquée</div>
     <button id="dailyBtn" class="daily-btn" onclick="startDailyChallenge()">Relever le défi du jour →</button>
     <button id="notifBtn" class="notif-btn" onclick="enableNotifications()">🔔 Activer le rappel du Défi du jour</button>
@@ -998,10 +999,10 @@
   <!-- PARRAINAGE 2 PALIERS PASS ABONNÉ -->
   <section id="refCard" class="ref-card">
     <div class="ref-top">
-      <span class="ref-title">🎁 Gagnez votre Pass Abonné !</span>
+      <span class="ref-title">🎁 Gagnez votre Pass Recettes (chefjako.fr)</span>
       <span id="refCountPill" class="ref-pill">0 / 15 amis actifs</span>
     </div>
-    <p style="font-size:0.83rem;">Partagez votre lien unique : chaque ami qui termine 1 quiz fait avancer votre jauge.</p>
+    <p style="font-size:0.83rem;">Le quiz reste gratuit, mais le Pass débloque près de <strong>1 000 fiches recettes pro</strong>, les <strong>calculateurs de labo</strong> et les <strong>étiquettes HACCP</strong>. Invitez des amis : chaque filleul qui termine 1 quiz fait avancer votre jauge.</p>
     <div class="ref-tiers">
       <div id="refTier1Badge" class="ref-tier">
         <strong>🎯 Palier 1 • 5 amis</strong>
@@ -4514,7 +4515,7 @@ function refreshDailyUI() {
   } else {
     btn.textContent = "Relever le défi du jour →";
     btn.classList.remove('done');
-    desc.textContent = "3 questions par jour = 1 fiche recette PDF offerte chaque jour.";
+    desc.textContent = "Chaque jour, teste tes connaissances et tente de gagner ton Pass Abonné pour profiter de centaines de recettes gratuites.";
   }
 }
 
